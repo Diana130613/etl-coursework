@@ -1,0 +1,16 @@
+{
+  "scope": "DDL constraints and direct SQL transactions; not full ETL",
+  "python_version": "3.13.16",
+  "sqlite_version": "3.50.4",
+  "total_tests": 53,
+  "schema_tests": 12,
+  "failures": 0,
+  "errors": 0,
+  "sources_unchanged": true,
+  "source_sha256": {
+    "retail_sales.csv": "361af77afa865372768129109463f68d16c90318f0cb1a5e3ffeb9c33fd60bdd",
+    "online_orders.json": "5c865c243f7b1cb1cc262f51f442ca76d40426bd793be0b02c08d851b7a01a4a",
+    "warehouse_sales.db": "078d9c013040b405dd6ddabbd4fe05f2d5791b559186a654ad1ce465aa3aa00a"
+  },
+  "production_storage_created": false
+}

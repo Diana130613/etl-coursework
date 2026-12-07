@@ -6,3 +6,6 @@ __pycache__/
 data/storage/*.db
 data/storage/*.db-*
 *.tmp
+.qa/
+~$*
+PROJECT_CONTEXT.md
