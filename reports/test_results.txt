@@ -1,7 +1,17 @@
-Модуль: генератор учебных данных
-Команда: .venv\Scripts\python.exe -m unittest discover -s tests -v
+Модули: генератор данных и экстракторы
+Команда: .venv\Scripts\python.exe -W error -m unittest discover -s tests -v
 Среда: Python 3.13.16, pandas 3.1.2
 
+test_csv_preserves_identifiers_and_empty_values (test_extractors.ExtractorTests.test_csv_preserves_identifiers_and_empty_values) ... ok
+test_empty_sources_keep_schema (test_extractors.ExtractorTests.test_empty_sources_keep_schema) ... ok
+test_factory_returns_expected_extractor_and_frame (test_extractors.ExtractorTests.test_factory_returns_expected_extractor_and_frame) ... ok
+test_factory_supports_registered_extractor (test_extractors.ExtractorTests.test_factory_supports_registered_extractor) ... ok
+test_invalid_json_and_wrong_root_fail (test_extractors.ExtractorTests.test_invalid_json_and_wrong_root_fail) ... ok
+test_json_flattens_product_and_keeps_raw_record (test_extractors.ExtractorTests.test_json_flattens_product_and_keeps_raw_record) ... ok
+test_missing_columns_fail_instead_of_skipping_rows (test_extractors.ExtractorTests.test_missing_columns_fail_instead_of_skipping_rows) ... ok
+test_missing_sqlite_is_not_created (test_extractors.ExtractorTests.test_missing_sqlite_is_not_created) ... ok
+test_reading_does_not_change_source_files (test_extractors.ExtractorTests.test_reading_does_not_change_source_files) ... ok
+test_unknown_source_is_rejected (test_extractors.ExtractorTests.test_unknown_source_is_rejected) ... ok
 test_default_counts_include_separate_defects (test_generate_data.GenerateDataTests.test_default_counts_include_separate_defects) ... ok
 test_exact_duplicates_and_conflicts_are_distinct (test_generate_data.GenerateDataTests.test_exact_duplicates_and_conflicts_are_distinct) ... ok
 test_formats_follow_source_contract (test_generate_data.GenerateDataTests.test_formats_follow_source_contract) ... ok
@@ -15,6 +25,6 @@ test_source_rows_keep_string_identifiers (test_generate_data.GenerateDataTests.t
 test_split_is_disjoint_and_stratified (test_generate_data.GenerateDataTests.test_split_is_disjoint_and_stratified) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.419s
+Ran 21 tests in 0.528s
 
 OK

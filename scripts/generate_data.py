@@ -10,15 +10,21 @@ import random
 import sqlite3
 import tempfile
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
 
-from app.config import DATA_DIR, DEFAULT_RECORDS, DEFAULT_SEED, SOURCE_FILES
+from app.config import (
+    DATA_DIR,
+    DEFAULT_RECORDS,
+    DEFAULT_SEED,
+    MOSCOW,
+    SOURCE_COLUMNS,
+    SOURCE_FILES,
+)
 
 
-MOSCOW = timezone(timedelta(hours=3))
 ANOMALY_RATE = 0.05
 ANOMALY_KINDS = ("high_quantity", "high_price", "high_discount")
 PRODUCTS = (
@@ -29,34 +35,6 @@ PRODUCTS = (
     ("Степлер", 25000, 110000),
     ("Папка", 4000, 20000),
 )
-SOURCE_COLUMNS = {
-    "retail_csv": {
-        "external_id": "sale_no",
-        "sold_at": "sale_date",
-        "product": "item",
-        "quantity": "qty",
-        "price": "unit_price",
-        "discount": "discount",
-    },
-    "online_json": {
-        "external_id": "order_id",
-        "sold_at": "created_at",
-        "product": "product.title",
-        "quantity": "units",
-        "price": "product.price",
-        "discount": "discount_rate",
-    },
-    "warehouse_sqlite": {
-        "external_id": "operation_id",
-        "sold_at": "date_epoch",
-        "product": "product_name",
-        "quantity": "quantity",
-        "price": "price_kopecks",
-        "discount": "discount_bps",
-    },
-}
-
-
 def build_sales(records: int, seed: int) -> list[dict]:
     if records < 30:
         raise ValueError("Количество продаж должно быть не менее 30.")
