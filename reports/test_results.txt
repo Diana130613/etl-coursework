@@ -1,7 +1,3 @@
-Модули: генератор, экстракторы, преобразование и проверка данных
-Команда: .venv\Scripts\python.exe -W error -m unittest discover -s tests -v
-Среда: Python 3.13.16, pandas 3.1.2
-
 test_csv_preserves_identifiers_and_empty_values (test_extractors.ExtractorTests.test_csv_preserves_identifiers_and_empty_values) ... ok
 test_empty_sources_keep_schema (test_extractors.ExtractorTests.test_empty_sources_keep_schema) ... ok
 test_factory_returns_expected_extractor_and_frame (test_extractors.ExtractorTests.test_factory_returns_expected_extractor_and_frame) ... ok
@@ -23,6 +19,18 @@ test_regeneration_is_reproducible_and_preserves_storage (test_generate_data.Gene
 test_six_invalid_rows_are_present_in_each_source (test_generate_data.GenerateDataTests.test_six_invalid_rows_are_present_in_each_source) ... ok
 test_source_rows_keep_string_identifiers (test_generate_data.GenerateDataTests.test_source_rows_keep_string_identifiers) ... ok
 test_split_is_disjoint_and_stratified (test_generate_data.GenerateDataTests.test_split_is_disjoint_and_stratified) ... ok
+test_batch_and_success_report_can_commit_together (test_schema.SchemaTests.test_batch_and_success_report_can_commit_together) ... ok
+test_full_discount_and_integer_limits_remain_exact (test_schema.SchemaTests.test_full_discount_and_integer_limits_remain_exact) ... ok
+test_initialization_is_repeatable_and_foreign_keys_are_enabled (test_schema.SchemaTests.test_initialization_is_repeatable_and_foreign_keys_are_enabled) ... ok
+test_referenced_run_cannot_be_deleted (test_schema.SchemaTests.test_referenced_run_cannot_be_deleted) ... ok
+test_rejection_constraints (test_schema.SchemaTests.test_rejection_constraints) ... ok
+test_rejection_preserves_missing_key_and_repeated_diagnostics (test_schema.SchemaTests.test_rejection_preserves_missing_key_and_repeated_diagnostics) ... ok
+test_run_state_checks_do_not_allow_null_to_bypass_balance (test_schema.SchemaTests.test_run_state_checks_do_not_allow_null_to_bypass_balance) ... ok
+test_run_timestamps_use_canonical_utc (test_schema.SchemaTests.test_run_timestamps_use_canonical_utc) ... ok
+test_sale_constraints_reject_invalid_values (test_schema.SchemaTests.test_sale_constraints_reject_invalid_values) ... ok
+test_sale_date_requires_real_calendar_day (test_schema.SchemaTests.test_sale_date_requires_real_calendar_day) ... ok
+test_sale_key_is_unique_only_within_source (test_schema.SchemaTests.test_sale_key_is_unique_only_within_source) ... ok
+test_write_failure_rolls_back_both_tables_and_allows_failure_log (test_schema.SchemaTests.test_write_failure_rolls_back_both_tables_and_allows_failure_log) ... ok
 test_all_rows_of_conflicting_key_are_rejected (test_transform.DeduplicationTests.test_all_rows_of_conflicting_key_are_rejected) ... ok
 test_empty_frame_is_supported (test_transform.DeduplicationTests.test_empty_frame_is_supported) ... ok
 test_exact_duplicates_ignore_raw_representation (test_transform.DeduplicationTests.test_exact_duplicates_ignore_raw_representation) ... ok
@@ -45,6 +53,6 @@ test_registered_strategy_can_be_selected (test_transform.TransformTests.test_reg
 test_strategies_produce_equivalent_business_values (test_transform.TransformTests.test_strategies_produce_equivalent_business_values) ... ok
 
 ----------------------------------------------------------------------
-Ran 41 tests in 1.273s
+Ran 53 tests in 1.120s
 
 OK
