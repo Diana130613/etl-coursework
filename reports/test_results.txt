@@ -1,0 +1,20 @@
+Модуль: генератор учебных данных
+Команда: .venv\Scripts\python.exe -m unittest discover -s tests -v
+Среда: Python 3.13.16, pandas 3.1.2
+
+test_default_counts_include_separate_defects (test_generate_data.GenerateDataTests.test_default_counts_include_separate_defects) ... ok
+test_exact_duplicates_and_conflicts_are_distinct (test_generate_data.GenerateDataTests.test_exact_duplicates_and_conflicts_are_distinct) ... ok
+test_formats_follow_source_contract (test_generate_data.GenerateDataTests.test_formats_follow_source_contract) ... ok
+test_invalid_size_does_not_create_files (test_generate_data.GenerateDataTests.test_invalid_size_does_not_create_files) ... ok
+test_labels_and_split_are_absent_from_source_rows (test_generate_data.GenerateDataTests.test_labels_and_split_are_absent_from_source_rows) ... ok
+test_labels_cover_only_unique_sales (test_generate_data.GenerateDataTests.test_labels_cover_only_unique_sales) ... ok
+test_manifest_hashes_match_files (test_generate_data.GenerateDataTests.test_manifest_hashes_match_files) ... ok
+test_regeneration_is_reproducible_and_preserves_storage (test_generate_data.GenerateDataTests.test_regeneration_is_reproducible_and_preserves_storage) ... ok
+test_six_invalid_rows_are_present_in_each_source (test_generate_data.GenerateDataTests.test_six_invalid_rows_are_present_in_each_source) ... ok
+test_source_rows_keep_string_identifiers (test_generate_data.GenerateDataTests.test_source_rows_keep_string_identifiers) ... ok
+test_split_is_disjoint_and_stratified (test_generate_data.GenerateDataTests.test_split_is_disjoint_and_stratified) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.419s
+
+OK
