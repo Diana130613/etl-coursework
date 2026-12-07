@@ -1,0 +1,80 @@
+{
+  "scope": "Audit of existing stage commits and their integration, before the strategy-document commit",
+  "historical_commits_preserved": 13,
+  "rebase_reset_amend_force_push_used": false,
+  "main_unchanged": "37c85c764cd536d2c101886dab1ac523fc525f42",
+  "component_branches": [
+    {
+      "branch": "feature/data-generator",
+      "base": "225be169c59780c52f8d5a43ff21cf0aaf8527b8",
+      "tip": "5ef6bb80708c8d26839d648649e3d35108d838d9",
+      "own_commits": 1,
+      "files": [
+        ".gitattributes",
+        "README.md",
+        "data/evaluation/labels.csv",
+        "data/evaluation/split_manifest.json",
+        "data/sources/online_orders.json",
+        "data/sources/retail_sales.csv",
+        "data/sources/warehouse_sales.db",
+        "reports/test_results.txt",
+        "requirements-dev.txt",
+        "requirements.txt",
+        "scripts/generate_data.py",
+        "tests/test_generate_data.py"
+      ],
+      "included_in_develop": true
+    },
+    {
+      "branch": "feature/extractors",
+      "base": "5ef6bb80708c8d26839d648649e3d35108d838d9",
+      "tip": "ac06c7f1085cb91e69b82975a9919f3a9840b0c4",
+      "own_commits": 1,
+      "files": [
+        "README.md",
+        "app/config.py",
+        "app/extractors.py",
+        "reports/test_results.txt",
+        "scripts/generate_data.py",
+        "tests/test_extractors.py"
+      ],
+      "included_in_develop": true
+    },
+    {
+      "branch": "feature/transform",
+      "base": "ac06c7f1085cb91e69b82975a9919f3a9840b0c4",
+      "tip": "37c85c764cd536d2c101886dab1ac523fc525f42",
+      "own_commits": 1,
+      "files": [
+        "README.md",
+        "app/transform.py",
+        "reports/data_preparation.json",
+        "reports/test_results.txt",
+        "tests/test_transform.py"
+      ],
+      "included_in_develop": true
+    }
+  ],
+  "branch_names_added_during_audit": [
+    "feature/extractors",
+    "feature/transform"
+  ],
+  "component_history": "The three code stages were already ancestors of develop; repeated merges made no new commits.",
+  "design_integration_commit": "51f9bf6b6daafb6d580140d95f66601f2f4d4832",
+  "design_tip_integrated": "8f177dae0097769dbf19ec519e26836476fa495e",
+  "design_integration_tree_matches_source": true,
+  "historical_design_scope": {
+    "base": "37c85c764cd536d2c101886dab1ac523fc525f42",
+    "schema_commit": "1afefa5bc53e8029ccf56fde0c3ecffce9783e0d",
+    "additional_schema_files": [
+      "app/schema.sql",
+      "reports/schema_validation.json",
+      "reports/test_results.txt",
+      "tests/test_schema.py"
+    ],
+    "meaning": "Design documents also include DDL and its validation; this historical exception was preserved."
+  },
+  "application_code_and_sources_unchanged": true,
+  "context_untracked": true,
+  "application_tests_rerun": false
+}
