@@ -1,0 +1,32 @@
+{
+  "scope": "extract_transform",
+  "versions": {
+    "python": "3.13.16",
+    "pandas": "3.1.2"
+  },
+  "read_rows": 6090,
+  "ready_rows": 6000,
+  "invalid_rows": 18,
+  "conflict_rows": 12,
+  "exact_duplicates": 60,
+  "balance_ok": true,
+  "unique_keys": true,
+  "sources_unchanged": true,
+  "sources": {
+    "retail_csv": {
+      "read_rows": 2030,
+      "invalid_rows": 6,
+      "sha256": "361af77afa865372768129109463f68d16c90318f0cb1a5e3ffeb9c33fd60bdd"
+    },
+    "online_json": {
+      "read_rows": 2030,
+      "invalid_rows": 6,
+      "sha256": "5c865c243f7b1cb1cc262f51f442ca76d40426bd793be0b02c08d851b7a01a4a"
+    },
+    "warehouse_sqlite": {
+      "read_rows": 2030,
+      "invalid_rows": 6,
+      "sha256": "078d9c013040b405dd6ddabbd4fe05f2d5791b559186a654ad1ce465aa3aa00a"
+    }
+  }
+}

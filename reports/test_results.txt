@@ -1,4 +1,4 @@
-Модули: генератор данных и экстракторы
+Модули: генератор, экстракторы, преобразование и проверка данных
 Команда: .venv\Scripts\python.exe -W error -m unittest discover -s tests -v
 Среда: Python 3.13.16, pandas 3.1.2
 
@@ -23,8 +23,28 @@ test_regeneration_is_reproducible_and_preserves_storage (test_generate_data.Gene
 test_six_invalid_rows_are_present_in_each_source (test_generate_data.GenerateDataTests.test_six_invalid_rows_are_present_in_each_source) ... ok
 test_source_rows_keep_string_identifiers (test_generate_data.GenerateDataTests.test_source_rows_keep_string_identifiers) ... ok
 test_split_is_disjoint_and_stratified (test_generate_data.GenerateDataTests.test_split_is_disjoint_and_stratified) ... ok
+test_all_rows_of_conflicting_key_are_rejected (test_transform.DeduplicationTests.test_all_rows_of_conflicting_key_are_rejected) ... ok
+test_empty_frame_is_supported (test_transform.DeduplicationTests.test_empty_frame_is_supported) ... ok
+test_exact_duplicates_ignore_raw_representation (test_transform.DeduplicationTests.test_exact_duplicates_ignore_raw_representation) ... ok
+test_invalid_row_blocks_valid_row_with_same_key (test_transform.DeduplicationTests.test_invalid_row_blocks_valid_row_with_same_key) ... ok
+test_same_id_from_other_source_is_another_sale (test_transform.DeduplicationTests.test_same_id_from_other_source_is_another_sale) ... ok
+test_generated_sources_produce_expected_sales_and_rejections (test_transform.ExtractTransformIntegrationTests.test_generated_sources_produce_expected_sales_and_rejections) ... ok
+test_all_errors_of_one_row_are_kept_together (test_transform.TransformTests.test_all_errors_of_one_row_are_kept_together) ... ok
+test_empty_frames_keep_output_schema (test_transform.TransformTests.test_empty_frames_keep_output_schema) ... ok
+test_fraction_of_basis_point_is_rejected (test_transform.TransformTests.test_fraction_of_basis_point_is_rejected) ... ok
+test_half_kopeck_rounds_up_and_full_discount_is_allowed (test_transform.TransformTests.test_half_kopeck_rounds_up_and_full_discount_is_allowed) ... ok
+test_integer_and_total_overflow_are_rejected (test_transform.TransformTests.test_integer_and_total_overflow_are_rejected) ... ok
+test_invalid_values_are_rejected_with_field_name (test_transform.TransformTests.test_invalid_values_are_rejected_with_field_name) ... ok
+test_json_and_unix_dates_use_moscow_day (test_transform.TransformTests.test_json_and_unix_dates_use_moscow_day) ... ok
+test_json_date_without_timezone_is_rejected (test_transform.TransformTests.test_json_date_without_timezone_is_rejected) ... ok
+test_large_integers_are_not_rounded_through_float (test_transform.TransformTests.test_large_integers_are_not_rounded_through_float) ... ok
+test_missing_and_non_finite_json_values_are_rejected (test_transform.TransformTests.test_missing_and_non_finite_json_values_are_rejected) ... ok
+test_missing_metadata_is_a_contract_error (test_transform.TransformTests.test_missing_metadata_is_a_contract_error) ... ok
+test_normalization_does_not_modify_input (test_transform.TransformTests.test_normalization_does_not_modify_input) ... ok
+test_registered_strategy_can_be_selected (test_transform.TransformTests.test_registered_strategy_can_be_selected) ... ok
+test_strategies_produce_equivalent_business_values (test_transform.TransformTests.test_strategies_produce_equivalent_business_values) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.528s
+Ran 41 tests in 1.273s
 
 OK
