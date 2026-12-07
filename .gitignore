@@ -8,3 +8,4 @@ data/storage/*.db-*
 *.tmp
 .qa/
 ~$*
+PROJECT_CONTEXT.md
