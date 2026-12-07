@@ -1,0 +1,38 @@
+@startuml
+!include _style.puml
+top to bottom direction
+title КОМПОНЕНТЫ ПРИЛОЖЕНИЯ C4 C3
+
+component "Страница в браузере" as UI <<container>>
+artifact "CSV, JSON и SQLite\ndata/sources/" as Sources <<input>>
+artifact "Артефакты ML\nМодель, метаданные и метрики" as MLFiles <<data store>>
+database "Целевое хранилище\netl_storage.db" as StorageDB <<data store>>
+
+package "Контейнер веб-приложения FastAPI" {
+    component "API и выдача статики\nFastAPI, Pydantic\napp/main.py" as API <<module>>
+    component "Оркестратор ETL\nПоследовательность и замеры\napp/etl.py" as ETL <<module>>
+    component "Фабрика и экстракторы\ncreate_extractor()\napp/extractors.py" as Extract <<module>>
+    component "Преобразование и проверки\nnormalize_source()\ndeduplicate_sales()\napp/transform.py" as Transform <<module>>
+    component "ML\nПризнаки, прогноз, чтение метрик\napp/ml.py" as ML <<module>>
+    component "Доступ к хранилищу\nТранзакции и SQL-запросы\napp/storage.py, app/schema.sql" as Storage <<module>>
+}
+
+UI --> API : HTTP/JSON
+API --> ETL : Запуск и отчет
+API --> Storage : Продажи и отчет
+API --> ML : Метрики ML
+ETL --> Extract : Чтение источников
+ETL --> Transform : Нормализация и дубли партии
+ETL --> ML : Загрузка модели\nи прогноз
+ETL --> Storage : Запуск, сравнение с БД\nи загрузка партии
+Extract --> Sources : pandas, только чтение
+ML --> MLFiles : Чтение
+Storage --> StorageDB : sqlite3, raw SQL
+
+legend bottom left
+  <<module>>: модуль одного Python-приложения.
+  Обучение выполняется вне этого контейнера, отдельной командой.
+  Здесь ML вызывается для прогноза и чтения сохраненных метрик.
+endlegend
+caption Целевая структура. Экстракторы, преобразования и DDL уже реализованы.
+@enduml

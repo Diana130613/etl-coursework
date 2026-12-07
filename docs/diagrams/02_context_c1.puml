@@ -1,0 +1,23 @@
+@startuml
+!include _style.puml
+left to right direction
+title КОНТЕКСТ СИСТЕМЫ C4 C1
+
+actor "Оператор" as Operator
+component "Учет розничной точки" as Retail <<system>>
+component "Учет интернет-магазина" as Online <<system>>
+component "Учет складских продаж" as Stock <<system>>
+component "<b>ETL интеграция продаж</b>\nЕдиные продажи, проверка качества,\nотчет и отметки аномалий" as ETL <<system>>
+
+Retail --> ETL : Розничные продажи
+Online --> ETL : Интернет-заказы
+Stock --> ETL : Складские операции
+Operator --> ETL : Подготовка, запуск\nи просмотр результатов
+
+legend bottom left
+  <<system>>: программная система.
+  Учетные системы представлены учебными файлами.
+  Стрелки источников обозначают импорт данных.
+endlegend
+caption Целевая архитектура. Статус реализации приведен в README проекта.
+@enduml

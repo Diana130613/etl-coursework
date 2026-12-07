@@ -1,0 +1,27 @@
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 18
+skinparam titleFontSize 22
+skinparam dpi 160
+skinparam shadowing false
+skinparam roundcorner 0
+skinparam backgroundColor white
+skinparam defaultTextAlignment center
+skinparam componentStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 45
+skinparam ArrowColor #333333
+skinparam ArrowFontColor #111111
+skinparam PackageBackgroundColor white
+skinparam PackageBorderColor #555555
+skinparam ComponentBackgroundColor #F4F4F4
+skinparam ComponentBorderColor #333333
+skinparam ArtifactBackgroundColor white
+skinparam ArtifactBorderColor #333333
+skinparam DatabaseBackgroundColor white
+skinparam DatabaseBorderColor #333333
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor #333333
+skinparam NoteBackgroundColor #F7F7F7
+skinparam NoteBorderColor #555555

@@ -1,0 +1,24 @@
+@startuml
+!include _style.puml
+left to right direction
+title ВАРИАНТЫ ИСПОЛЬЗОВАНИЯ
+
+actor "Оператор" as Operator
+rectangle "Локальная система интеграции продаж" {
+    package "Команды Python" {
+        usecase "UC01\nПодготовить данные\nи модель" as UC01
+    }
+    package "Веб-интерфейс" {
+        usecase "UC02\nЗапустить ETL" as UC02
+        usecase "UC03\nПросмотреть продажи\nс фильтрами и порциями" as UC03
+        usecase "UC04\nРазобрать ошибки\nи повторы" as UC04
+        usecase "UC05\nПросмотреть метрики ML" as UC05
+    }
+}
+Operator -- UC01
+Operator -- UC02
+Operator -- UC03
+Operator -- UC04
+Operator -- UC05
+caption Сценарии UC01-UC05 соответствуют техническому заданию.
+@enduml
