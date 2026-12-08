@@ -1,1 +1,6 @@
 -r requirements.txt
+
+# Проверки API через TestClient/httpx.
+httpx==0.28.1
+httpcore==1.0.9
+certifi==2026.11.20
