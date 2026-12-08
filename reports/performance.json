@@ -1,0 +1,235 @@
+{
+  "started_at_utc": "2026-12-08T16:57:25.021322+00:00",
+  "finished_at_utc": "2026-12-08T16:57:43.229401+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "ram_bytes": 16867545088,
+    "ram_available_at_start_bytes": 2430222336,
+    "python": "3.13.16",
+    "sqlite": "3.50.4",
+    "packages": {
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.9.1",
+      "fastapi": "0.135.1",
+      "pydantic": "2.14.4",
+      "starlette": "0.52.1",
+      "uvicorn": "0.56.0"
+    },
+    "journal_mode": "delete",
+    "synchronous": 2
+  },
+  "inputs": {
+    "1000": {
+      "seed": 42,
+      "unique_records": 1000,
+      "input_rows": 1090,
+      "synthetic": true,
+      "anomaly_rate": 0.05,
+      "anomaly_counts": {
+        "normal": 950,
+        "high_quantity": 17,
+        "high_price": 17,
+        "high_discount": 16
+      },
+      "invalid_rows": 18,
+      "conflict_rows": 12,
+      "exact_duplicates": 60,
+      "defect_fraction": 0.027522935779816515,
+      "duplicate_fraction": 0.05504587155963303,
+      "source_sha256": {
+        "retail_csv": "f446395da32cc7fbe0e4142f2ecda08c86fc5929b8b706ab40adc8db45606bed",
+        "online_json": "114a078bc144fffd8aa6bbba7833821cc602c391783498321b4f194c5cde2699",
+        "warehouse_sqlite": "a30c2099801f5796ab2a7377759f3c71549f78e33f20f4a861f9d8ec2bef10ec"
+      }
+    },
+    "6000": {
+      "seed": 42,
+      "unique_records": 6000,
+      "input_rows": 6090,
+      "synthetic": true,
+      "anomaly_rate": 0.05,
+      "anomaly_counts": {
+        "normal": 5700,
+        "high_quantity": 100,
+        "high_price": 100,
+        "high_discount": 100
+      },
+      "invalid_rows": 18,
+      "conflict_rows": 12,
+      "exact_duplicates": 60,
+      "defect_fraction": 0.0049261083743842365,
+      "duplicate_fraction": 0.009852216748768473,
+      "source_sha256": {
+        "retail_csv": "361af77afa865372768129109463f68d16c90318f0cb1a5e3ffeb9c33fd60bdd",
+        "online_json": "5c865c243f7b1cb1cc262f51f442ca76d40426bd793be0b02c08d851b7a01a4a",
+        "warehouse_sqlite": "078d9c013040b405dd6ddabbd4fe05f2d5791b559186a654ad1ce465aa3aa00a"
+      }
+    },
+    "20000": {
+      "seed": 42,
+      "unique_records": 20000,
+      "input_rows": 20090,
+      "synthetic": true,
+      "anomaly_rate": 0.05,
+      "anomaly_counts": {
+        "normal": 19000,
+        "high_quantity": 334,
+        "high_price": 333,
+        "high_discount": 333
+      },
+      "invalid_rows": 18,
+      "conflict_rows": 12,
+      "exact_duplicates": 60,
+      "defect_fraction": 0.0014932802389248383,
+      "duplicate_fraction": 0.0029865604778496766,
+      "source_sha256": {
+        "retail_csv": "0ebba2c1003189b6ef0d444532a766c5134e8c8880dd2847f398b4bfff657ca1",
+        "online_json": "a6b84222d07cf432a8d1f657c868b8eb46a7e5070b5a7a29e15d96b78ac9b237",
+        "warehouse_sqlite": "a3b34001d28ba780403291a5c3ce1530c47969c4c42c1b80a48b474003b18a45"
+      }
+    }
+  },
+  "model": {
+    "sha256": {
+      "isolation_forest.pkl": "b704d0a142d1e1a6f9d4b1a2bc27eec82f21f8b4cfbdbca3a18749d605e58dac",
+      "metadata.json": "fd61ad91027fd340c3b5ea00546d973bd4a280239c287c40fa0445c3032f2f10"
+    },
+    "features": [
+      "quantity",
+      "price",
+      "discount"
+    ],
+    "parameters": {
+      "bootstrap": false,
+      "contamination": "auto",
+      "max_features": 1.0,
+      "max_samples": 512,
+      "n_estimators": 200,
+      "n_jobs": 1,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "threshold": 0.5944841639922055
+  },
+  "conditions": {
+    "etl_iterations_per_mode_and_volume": 5,
+    "etl_first": "Отсутствующая целевая БД перед каждым вызовом",
+    "etl_repeat": "Те же источники и БД сразу после первого вызова",
+    "etl_timer": "Весь run_etl, включая окончательную запись отчета",
+    "excluded": "Генерация, обучение, импорты, контрольные суммы",
+    "etl_warmup": 0,
+    "http_warmup_per_route": 3,
+    "http_samples_per_route": 20,
+    "http_timer": "От urlopen до чтения всего тела и закрытия ответа",
+    "http_transport": "urllib, HTTP/1.1, отдельное соединение",
+    "http_concurrency": 1,
+    "parallel_etl_during_http": false,
+    "server_workers": 1,
+    "host": "127.0.0.1",
+    "p95": "sorted(samples)[ceil(0.95*N)-1], N=20, ранг 19",
+    "os_cache": "Кеш ОС не очищался; это не замер холодного диска",
+    "background_load": "Другие приложения не останавливались",
+    "extra_volumes": "Измерена скорость с фиксированной моделью; качество ML на новых объемах не оценивалось"
+  },
+  "etl": {
+    "1000": {
+      "first": {
+        "count": 5,
+        "min": 0.14893309999024495,
+        "max": 0.3205037000006996,
+        "mean": 0.20510279999580233,
+        "median": 0.17828290001489222,
+        "p95": 0.3205037000006996
+      },
+      "repeat": {
+        "count": 5,
+        "min": 0.13060079998103902,
+        "max": 0.1526497000013478,
+        "mean": 0.1393248799839057,
+        "median": 0.13906869996571913,
+        "p95": 0.1526497000013478
+      }
+    },
+    "6000": {
+      "first": {
+        "count": 5,
+        "min": 0.3232127000228502,
+        "max": 0.36962479999056086,
+        "mean": 0.33900620000204074,
+        "median": 0.33726000000024214,
+        "p95": 0.36962479999056086
+      },
+      "repeat": {
+        "count": 5,
+        "min": 0.287740700005088,
+        "max": 0.3690875999745913,
+        "mean": 0.31301045999862254,
+        "median": 0.3009851000388153,
+        "p95": 0.3690875999745913
+      }
+    },
+    "20000": {
+      "first": {
+        "count": 5,
+        "min": 0.817815900023561,
+        "max": 0.8271904999855906,
+        "mean": 0.8214991800021381,
+        "median": 0.8205796999973245,
+        "p95": 0.8271904999855906
+      },
+      "repeat": {
+        "count": 5,
+        "min": 0.7037197999889031,
+        "max": 0.7826080999802798,
+        "mean": 0.7252374399802648,
+        "median": 0.7114847999764606,
+        "p95": 0.7826080999802798
+      }
+    }
+  },
+  "http": {
+    "/api/sales?limit=100": {
+      "count": 20,
+      "min": 0.002923299965914339,
+      "max": 0.02707780001219362,
+      "mean": 0.012769709990243428,
+      "median": 0.014471450005657971,
+      "p95": 0.0268631000071764
+    },
+    "/api/runs/latest": {
+      "count": 20,
+      "min": 0.0024618000024929643,
+      "max": 0.02677989995572716,
+      "mean": 0.008738320000702515,
+      "median": 0.0035335999855306,
+      "p95": 0.02515340002719313
+    },
+    "/api/ml/metrics": {
+      "count": 20,
+      "min": 0.001686000032350421,
+      "max": 0.023693300026934594,
+      "mean": 0.009910599995055235,
+      "median": 0.011822749977000058,
+      "p95": 0.020888299972284585
+    }
+  },
+  "acceptance": {
+    "NF01": {
+      "threshold_seconds": 30,
+      "passed": true
+    },
+    "NF02": {
+      "threshold_seconds": 1,
+      "passed": true
+    }
+  },
+  "sources_unchanged": true,
+  "model_unchanged": true,
+  "all_repeats_preserved_sales": true,
+  "production_storage_created": false
+}

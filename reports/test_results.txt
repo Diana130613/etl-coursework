@@ -11,6 +11,12 @@ test_openapi_exposes_typed_responses_and_filters (test_api.APITests.test_openapi
 test_real_etl_filters_pagination_and_repeat_preserve_sales (test_api.APITests.test_real_etl_filters_pagination_and_repeat_preserve_sales) ... ok
 test_report_failure_after_commit_keeps_success_and_sales (test_api.APITests.test_report_failure_after_commit_keeps_success_and_sales) ... ok
 test_unknown_run_returns_404 (test_api.APITests.test_unknown_run_returns_404) ... ok
+test_bad_row_balance_is_not_a_valid_timing_sample (test_benchmark.BenchmarkTests.test_bad_row_balance_is_not_a_valid_timing_sample) ... ok
+test_first_load_rejects_an_existing_database (test_benchmark.BenchmarkTests.test_first_load_rejects_an_existing_database) ... ok
+test_full_timer_covers_return_after_final_report (test_benchmark.BenchmarkTests.test_full_timer_covers_return_after_final_report) ... ok
+test_invalid_samples_cannot_produce_a_passing_result (test_benchmark.BenchmarkTests.test_invalid_samples_cannot_produce_a_passing_result) ... ok
+test_p95_uses_rank_19_of_20_and_does_not_interpolate (test_benchmark.BenchmarkTests.test_p95_uses_rank_19_of_20_and_does_not_interpolate) ... ok
+test_percentile_boundary_and_single_sample (test_benchmark.BenchmarkTests.test_percentile_boundary_and_single_sample) ... ok
 test_all_three_fixed_sources_are_required (test_etl.EtlTests.test_all_three_fixed_sources_are_required) ... ok
 test_batch_failure_keeps_failed_and_does_not_finalize_report (test_etl.EtlTests.test_batch_failure_keeps_failed_and_does_not_finalize_report) ... ok
 test_custom_source_path_cannot_be_target (test_etl.EtlTests.test_custom_source_path_cannot_be_target) ... ok
@@ -130,6 +136,6 @@ test_strategies_produce_equivalent_business_values (test_transform.TransformTest
 test_static_page_and_assets_are_served_without_creating_database (test_web.WebTests.test_static_page_and_assets_are_served_without_creating_database) ... ok
 
 ----------------------------------------------------------------------
-Ran 130 tests in 13.307s
+Ran 136 tests in 10.474s
 
 OK
