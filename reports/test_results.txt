@@ -39,6 +39,28 @@ test_regeneration_is_reproducible_and_preserves_storage (test_generate_data.Gene
 test_six_invalid_rows_are_present_in_each_source (test_generate_data.GenerateDataTests.test_six_invalid_rows_are_present_in_each_source) ... ok
 test_source_rows_keep_string_identifiers (test_generate_data.GenerateDataTests.test_source_rows_keep_string_identifiers) ... ok
 test_split_is_disjoint_and_stratified (test_generate_data.GenerateDataTests.test_split_is_disjoint_and_stratified) ... ok
+test_empty_frame_returns_empty_predictions (test_ml.MlTests.test_empty_frame_returns_empty_predictions) ... ok
+test_features_use_rubles_and_fraction_and_preserve_index (test_ml.MlTests.test_features_use_rubles_and_fraction_and_preserve_index) ... ok
+test_incompatible_metadata_is_rejected (test_ml.MlTests.test_incompatible_metadata_is_rejected) ... ok
+test_invalid_or_unapproved_features_fail (test_ml.MlTests.test_invalid_or_unapproved_features_fail) ... ok
+test_labels_and_metadata_do_not_change_features (test_ml.MlTests.test_labels_and_metadata_do_not_change_features) ... ok
+test_metrics_use_anomaly_as_positive_class (test_ml.MlTests.test_metrics_use_anomaly_as_positive_class) ... ok
+test_missing_model_is_reported_without_creating_files (test_ml.MlTests.test_missing_model_is_reported_without_creating_files) ... ok
+test_model_hash_is_checked_before_unpickling (test_ml.MlTests.test_model_hash_is_checked_before_unpickling) ... ok
+test_real_model_integrates_with_full_etl_and_repeat_preserves_sales (test_ml.MlTests.test_real_model_integrates_with_full_etl_and_repeat_preserves_sales) ... ok
+test_save_and_load_preserve_scores_flags_and_input_index (test_ml.MlTests.test_save_and_load_preserve_scores_flags_and_input_index) ... ok
+test_score_sign_and_threshold_boundary_match_contract (test_ml.MlTests.test_score_sign_and_threshold_boundary_match_contract) ... ok
+test_selection_fits_only_train_and_the_two_allowed_feature_sets (test_ml.MlTests.test_selection_fits_only_train_and_the_two_allowed_feature_sets) ... ok
+test_selection_is_reproducible_with_same_data_and_seed (test_ml.MlTests.test_selection_is_reproducible_with_same_data_and_seed) ... ok
+test_threshold_maximizes_f1_with_inclusive_comparison_and_tied_scores (test_ml.MlTests.test_threshold_maximizes_f1_with_inclusive_comparison_and_tied_scores) ... ok
+test_threshold_rejects_missing_class_and_invalid_scores (test_ml.MlTests.test_threshold_rejects_missing_class_and_invalid_scores) ... ok
+test_changed_source_or_label_hash_is_rejected (test_ml.TrainingDataTests.test_changed_source_or_label_hash_is_rejected) ... ok
+test_fixed_split_is_disjoint_and_covers_all_unique_sales (test_ml.TrainingDataTests.test_fixed_split_is_disjoint_and_covers_all_unique_sales) ... ok
+test_sources_match_previous_sha256_report (test_ml.TrainingDataTests.test_sources_match_previous_sha256_report) ... ok
+test_split_key_conflict_is_rejected (test_ml.TrainingDataTests.test_split_key_conflict_is_rejected) ... ok
+test_refitting_same_fixed_model_reproduces_all_predictions (test_ml.TrainingExperimentTests.test_refitting_same_fixed_model_reproduces_all_predictions) ... ok
+test_saved_model_reproduces_test_metrics_and_error_counts (test_ml.TrainingExperimentTests.test_saved_model_reproduces_test_metrics_and_error_counts) ... ok
+test_selection_is_saved_before_test_and_is_not_changed_after_it (test_ml.TrainingExperimentTests.test_selection_is_saved_before_test_and_is_not_changed_after_it) ... ok
 test_batch_and_success_report_can_commit_together (test_schema.SchemaTests.test_batch_and_success_report_can_commit_together) ... ok
 test_full_discount_and_integer_limits_remain_exact (test_schema.SchemaTests.test_full_discount_and_integer_limits_remain_exact) ... ok
 test_initialization_is_repeatable_and_foreign_keys_are_enabled (test_schema.SchemaTests.test_initialization_is_repeatable_and_foreign_keys_are_enabled) ... ok
@@ -94,6 +116,6 @@ test_registered_strategy_can_be_selected (test_transform.TransformTests.test_reg
 test_strategies_produce_equivalent_business_values (test_transform.TransformTests.test_strategies_produce_equivalent_business_values) ... ok
 
 ----------------------------------------------------------------------
-Ran 94 tests in 6.976s
+Ran 116 tests in 12.856s
 
 OK
