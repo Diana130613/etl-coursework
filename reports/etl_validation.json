@@ -1,0 +1,44 @@
+{
+  "checked_at": "2026-12-08",
+  "scope": "Day 5 unit and integration tests; injected fixture predictions, not trained ML or NF01 acceptance",
+  "command": ".venv/Scripts/python.exe -W error -c \"import runpy; runpy.run_path('.qa/run_day5_validation.py')\"",
+  "python_version": "3.13.16",
+  "sqlite_version": "3.50.4",
+  "pandas_version": "3.1.2",
+  "total_tests": 94,
+  "storage_tests": 21,
+  "etl_tests": 20,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "test_suite_seconds": 6.976479500008281,
+  "test_log": "reports/test_results.txt",
+  "standard_dataset_assertions": {
+    "test": "test_saved_sources_use_pipeline_twice_with_fixture_predictions",
+    "first": {
+      "read_rows": 6090,
+      "loaded_rows": 6000,
+      "rejected_rows": 30,
+      "duplicate_rows": 60
+    },
+    "repeat": {
+      "read_rows": 6090,
+      "loaded_rows": 0,
+      "rejected_rows": 30,
+      "duplicate_rows": 6060
+    },
+    "predictor": "Fixed test fixture: anomaly_score=0.4, is_anomaly=0"
+  },
+  "ml_acceptance": "Not performed; trained model unavailable",
+  "performance_acceptance": "Not performed; test suite duration is not ETL performance",
+  "text_files_checked": 48,
+  "python_files_parsed": 13,
+  "source_sha256": {
+    "retail_sales.csv": "361af77afa865372768129109463f68d16c90318f0cb1a5e3ffeb9c33fd60bdd",
+    "online_orders.json": "5c865c243f7b1cb1cc262f51f442ca76d40426bd793be0b02c08d851b7a01a4a",
+    "warehouse_sales.db": "078d9c013040b405dd6ddabbd4fe05f2d5791b559186a654ad1ce465aa3aa00a"
+  },
+  "sources_unchanged": true,
+  "production_storage_created": false,
+  "u2014_absent": true
+}
