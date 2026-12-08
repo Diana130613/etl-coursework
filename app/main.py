@@ -7,7 +7,8 @@ from threading import Lock
 
 from fastapi import FastAPI, HTTPException, Path as ApiPath, Query
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from app.config import PROJECT_ROOT, STORAGE_PATH
@@ -20,6 +21,7 @@ from app.schemas import (
 
 
 LOGGER = logging.getLogger(__name__)
+STATIC_DIR = Path(__file__).parent / "static"
 
 
 def api_error(status: int, code: str, message: str, **fields):
@@ -143,6 +145,12 @@ def create_app(
                 "Проверьте reports/ml_metrics.json и команду обучения.",
             ) from error
 
+    @application.get("/", include_in_schema=False)
+    def index():
+        return FileResponse(STATIC_DIR / "index.html")
+
+    application.mount("/static", StaticFiles(directory=STATIC_DIR),
+                      name="static")
     return application
 
 

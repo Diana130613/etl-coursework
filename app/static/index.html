@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Интеграция продаж</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="container page-header">
+    <div><p class="eyebrow">ЛОКАЛЬНАЯ ИНТЕГРАЦИЯ ДАННЫХ</p><h1>Продажи из трех источников</h1>
+      <p class="subtitle">Единое хранилище, проверка качества и отметки аномалий.</p></div>
+    <span class="tag">CSV + JSON + SQLite</span>
+  </header>
+  <nav class="container navigation" aria-label="Разделы страницы">
+    <a href="#sources">Источники и запуск</a><a href="#sales">Продажи</a>
+    <a href="#report">Отчет и ошибки</a><a href="#metrics">ML-оценка</a>
+  </nav>
+  <main class="container">
+    <section id="sources" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">01 / ИНТЕГРАЦИЯ</p><h2>Источники и запуск</h2></div>
+        <button id="run-etl" type="button" class="primary">Запустить ETL</button></div>
+      <div class="sources-grid">
+        <div class="source"><span class="format">CSV</span><h3>Розничная точка</h3><code>retail_sales.csv</code><p>Дата ДД.ММ.ГГГГ, цена в рублях.</p></div>
+        <div class="source"><span class="format">JSON</span><h3>Интернет-магазин</h3><code>online_orders.json</code><p>Вложенный товар, дата с часовым поясом.</p></div>
+        <div class="source"><span class="format">SQLite</span><h3>Складские продажи</h3><code>warehouse_sales.db</code><p>Unix-время, цена в копейках.</p></div>
+      </div>
+      <p class="hint">Три фиксированных учебных источника. Подготовка данных и обучение модели выполняются отдельными командами.</p>
+      <div id="run-status" class="notice" role="status" aria-live="polite"></div>
+      <p id="run-error" class="notice error" role="alert" hidden></p>
+      <dl class="counters" aria-label="Итоги последнего запуска">
+        <div><dt>Прочитано</dt><dd id="read-count">нет запуска</dd></div>
+        <div><dt>Добавлено продаж</dt><dd id="loaded-count">нет запуска</dd></div>
+        <div><dt>Отклонено строк</dt><dd id="rejected-count">нет запуска</dd></div>
+        <div><dt>Пропущено повторов</dt><dd id="duplicate-count">нет запуска</dd></div>
+      </dl>
+      <p class="hint" id="counter-note"></p>
+    </section>
+
+    <section id="sales" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">02 / ХРАНИЛИЩЕ</p><h2>Продажи</h2></div><span class="tag">Аномалии сохраняются</span></div>
+      <div class="filters">
+        <label>Источник<select id="source-filter"><option value="all">Все источники</option><option value="retail_csv">Розничная точка</option><option value="online_json">Интернет-магазин</option><option value="warehouse_sqlite">Складские продажи</option></select></label>
+        <label>Отметка модели<select id="anomaly-filter"><option value="all">Все продажи</option><option value="1">С отметкой аномалии</option><option value="0">Без отметки аномалии</option></select></label>
+      </div>
+      <p class="hint">По 50 продаж на порцию. Денежные значения показаны в рублях, скидка в процентах. Отметки получены сохраненной моделью.</p>
+      <p id="sales-error" class="notice error" role="alert" hidden></p>
+      <p class="scroll-hint">Таблицу можно прокручивать по горизонтали и вертикали.</p>
+      <div class="table-scroll" role="region" aria-label="Таблица продаж, горизонтальная прокрутка" tabindex="0">
+        <table><caption class="sr-only">Продажи в общей схеме</caption><thead><tr>
+          <th scope="col">Источник / ID</th><th scope="col">Дата</th><th scope="col">Товар</th>
+          <th scope="col" class="numeric">Кол-во</th><th scope="col" class="numeric">Цена, ₽</th>
+          <th scope="col" class="numeric">Скидка</th><th scope="col" class="numeric">Сумма, ₽</th><th scope="col">Отметка</th>
+        </tr></thead><tbody id="sales-body"></tbody></table>
+      </div>
+      <p id="sales-empty" class="empty" hidden></p>
+      <div class="pagination"><p id="sales-summary" role="status" aria-live="polite"></p>
+        <div><button id="previous-page" type="button">Назад</button><button id="next-page" type="button">Далее</button></div></div>
+    </section>
+
+    <section id="report" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">03 / КАЧЕСТВО ДАННЫХ</p><h2>Отчет последнего запуска</h2></div><span id="report-status" class="tag">Нет запуска</span></div>
+      <p id="report-description"></p>
+      <details class="timings"><summary>Длительности этапов</summary>
+        <dl><div><dt>Загрузка модели</dt><dd id="model_load-seconds">не измерено</dd></div><div><dt>Извлечение</dt><dd id="extract-seconds">не измерено</dd></div>
+          <div><dt>Преобразование</dt><dd id="transform-seconds">не измерено</dd></div><div><dt>Прогноз</dt><dd id="predict-seconds">не измерено</dd></div>
+          <div><dt>Загрузка в БД</dt><dd id="load-seconds">не измерено</dd></div><div><dt>Всего по журналу</dt><dd id="total-seconds">не измерено</dd></div></dl>
+      </details>
+      <h3 class="subheading">Отклоненные строки</h3>
+      <p id="rejected-description" class="hint"></p>
+      <div id="rejected-list" class="rejected-list" role="region" aria-label="Отклоненные строки, вертикальная прокрутка" tabindex="0"></div>
+      <div class="pagination"><p id="rejections-summary" role="status" aria-live="polite"></p><div><button id="previous-rejections" type="button">Предыдущие отклонения</button><button id="next-rejections" type="button">Следующие отклонения</button></div></div>
+    </section>
+
+    <section id="metrics" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">04 / ОБНАРУЖЕНИЕ АНОМАЛИЙ</p><h2>Качество модели</h2></div><span class="tag">Isolation Forest</span></div>
+      <p id="metrics-status" class="notice" role="status">Загрузка сохраненной оценки...</p>
+      <dl class="counters metrics"><div><dt>Precision</dt><dd id="metric-precision">нет оценки</dd></div><div><dt>Recall</dt><dd id="metric-recall">нет оценки</dd></div><div><dt>F1</dt><dd id="metric-f1">нет оценки</dd></div><div><dt>Размер test</dt><dd id="metric-size">нет отчета</dd></div></dl>
+      <p class="hint">Сохраненные метрики на отложенной синтетической тестовой выборке. Положительный класс: аномалия. Обучение из браузера не выполняется.</p>
+    </section>
+  </main>
+  <footer class="container">Учебный проект по интеграции данных о продажах. Все исходные продажи синтетические.</footer>
+</body>
+</html>
