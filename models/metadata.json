@@ -1,0 +1,72 @@
+{
+  "format_version": 1,
+  "features": [
+    "quantity",
+    "price",
+    "discount"
+  ],
+  "parameters": {
+    "bootstrap": false,
+    "contamination": "auto",
+    "max_features": 1.0,
+    "max_samples": 512,
+    "n_estimators": 200,
+    "n_jobs": 1,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "threshold": 0.5944841639922055,
+  "validation": {
+    "size": 1200,
+    "anomalies": 60,
+    "precision": 0.9615384615384616,
+    "recall": 0.8333333333333334,
+    "f1": 0.8928571428571429,
+    "tn": 1138,
+    "fp": 2,
+    "fn": 10,
+    "tp": 50,
+    "confusion_matrix": [
+      [
+        1138,
+        2
+      ],
+      [
+        10,
+        50
+      ]
+    ]
+  },
+  "versions": {
+    "python": "3.13.16",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.9.1"
+  },
+  "score_definition": "-score_samples; higher means more anomalous",
+  "flag_rule": "anomaly_score >= threshold",
+  "selection_split": "validation",
+  "fit_split": "train",
+  "selection_rule": "max validation F1, precision, recall; then fewer features, fewer trees, smaller max_samples",
+  "threshold_tie_rule": "max F1, precision, recall, threshold",
+  "model_sha256": "b704d0a142d1e1a6f9d4b1a2bc27eec82f21f8b4cfbdbca3a18749d605e58dac",
+  "provenance": {
+    "seed": 42,
+    "generator_version": 1,
+    "synthetic": true,
+    "source_sha256": {
+      "retail_sales.csv": "361af77afa865372768129109463f68d16c90318f0cb1a5e3ffeb9c33fd60bdd",
+      "online_orders.json": "5c865c243f7b1cb1cc262f51f442ca76d40426bd793be0b02c08d851b7a01a4a",
+      "warehouse_sales.db": "078d9c013040b405dd6ddabbd4fe05f2d5791b559186a654ad1ce465aa3aa00a"
+    },
+    "labels_sha256": "66a9b3ad8f1b71dea1d9ebec953474de388fbe5b7fc79b5ab4fb59db7321cb50",
+    "split_manifest_sha256": "b3407e19ac6ea0ecb31e11c461fefabc40e04ecf9c09fdd1ce688e20b91af7b1",
+    "split_sizes": {
+      "train": 3600,
+      "validation": 1200,
+      "test": 1200
+    }
+  },
+  "test_used_for_selection": false
+}
