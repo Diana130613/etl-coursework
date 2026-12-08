@@ -1,0 +1,31 @@
+{
+  "first_run": {
+    "read_rows": 6090,
+    "loaded_rows": 6000,
+    "rejected_rows": 30,
+    "duplicate_rows": 60
+  },
+  "filter": {
+    "total": 90,
+    "page_sizes": [
+      50,
+      40
+    ]
+  },
+  "rejections_with_reasons": 30,
+  "test_metrics_match_saved": true,
+  "repeat_run": {
+    "read_rows": 6090,
+    "loaded_rows": 0,
+    "rejected_rows": 30,
+    "duplicate_rows": 6060
+  },
+  "all_sales_and_predictions_preserved": true,
+  "transport": "Real HTTP, localhost, one Uvicorn process",
+  "checked_at": "2026-12-08",
+  "sources_and_model_unchanged": true,
+  "production_storage_created": false,
+  "temporary_database_removed": true,
+  "server_stopped": true,
+  "student_oral_rehearsal_performed": false
+}

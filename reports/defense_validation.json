@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-08",
+  "document": "docs/Подготовка_к_защите.docx",
+  "document_sha256": "763aa2bc7abd25712215878c0ce40d74e7d53ac562667aca3f170dbda0ec7c79",
+  "pages": 8,
+  "speech_words": 452,
+  "speech_and_demonstration_target_minutes": [
+    5,
+    7
+  ],
+  "duration_is_planned_not_measured": true,
+  "all_pages_rendered_and_visually_reviewed": true,
+  "u2014_absent": true,
+  "technical_demo_report": "reports/demo_validation.json",
+  "student_oral_rehearsal_performed": false,
+  "presentation_in_scope": false
+}
