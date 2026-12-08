@@ -1,0 +1,242 @@
+{
+  "checked_at": "2026-12-08",
+  "transport": "TestClient/httpx; temporary storage; real model; missing-model and finalization errors injected deliberately",
+  "examples": [
+    {
+      "scenario": "before first run",
+      "method": "GET",
+      "url": "/api/runs/latest",
+      "status": 200,
+      "response": null
+    },
+    {
+      "scenario": "empty storage",
+      "method": "GET",
+      "url": "/api/sales",
+      "status": 200,
+      "response": {
+        "total": 0,
+        "items": []
+      }
+    },
+    {
+      "scenario": "invalid parameters",
+      "method": "GET",
+      "url": "/api/sales?limit=101",
+      "status": 422,
+      "response": {
+        "detail": {
+          "code": "invalid_parameters",
+          "message": "Проверьте параметры: источник, отметку и порцию."
+        }
+      }
+    },
+    {
+      "scenario": "unknown run",
+      "method": "GET",
+      "url": "/api/runs/99/rejections",
+      "status": 404,
+      "response": {
+        "detail": {
+          "code": "run_not_found",
+          "message": "Запуск не найден."
+        }
+      }
+    },
+    {
+      "scenario": "first real ETL",
+      "method": "POST",
+      "url": "/api/etl/run",
+      "status": 200,
+      "response": {
+        "id": 1,
+        "started_at": "2026-12-08T12:47:33.901Z",
+        "finished_at": "2026-12-08T12:47:34.258Z",
+        "status": "success",
+        "read_rows": 6090,
+        "loaded_rows": 6000,
+        "rejected_rows": 30,
+        "duplicate_rows": 60,
+        "model_load_seconds": 0.00933989998884499,
+        "extract_seconds": 0.06727040000259876,
+        "transform_seconds": 0.13207079999847338,
+        "predict_seconds": 0.06988299998920411,
+        "load_seconds": 0.08138220000546426,
+        "total_seconds": 0.3798114000237547,
+        "error_message": null
+      }
+    },
+    {
+      "scenario": "combined filters",
+      "method": "GET",
+      "url": "/api/sales?source=online_json&is_anomaly=1&limit=2",
+      "status": 200,
+      "response": {
+        "total": 90,
+        "items": [
+          {
+            "id": 2002,
+            "source": "online_json",
+            "external_id": "000002",
+            "sale_date": "2026-05-30",
+            "product": "Бумага А4",
+            "quantity": 144,
+            "price": 48746,
+            "discount": 0,
+            "total": 7019424,
+            "anomaly_score": 0.7003309355308351,
+            "is_anomaly": 1,
+            "run_id": 1
+          },
+          {
+            "id": 2020,
+            "source": "online_json",
+            "external_id": "000020",
+            "sale_date": "2026-04-17",
+            "product": "Картридж",
+            "quantity": 106,
+            "price": 262242,
+            "discount": 500,
+            "total": 26407769,
+            "anomaly_score": 0.687971098198842,
+            "is_anomaly": 1,
+            "run_id": 1
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "rejection with raw values",
+      "method": "GET",
+      "url": "/api/runs/1/rejections?limit=1",
+      "status": 200,
+      "response": {
+        "total": 30,
+        "items": [
+          {
+            "id": 1,
+            "run_id": 1,
+            "source": "retail_csv",
+            "external_id": null,
+            "row_number": 2021,
+            "error_code": "invalid_row",
+            "reason": "external_id: пустой или нестроковый",
+            "raw_data": "{\"sale_no\": \"\", \"sale_date\": \"12.02.2026\", \"item\": \"Картридж\", \"qty\": \"1\", \"unit_price\": \"2 251,30\", \"discount\": \"0%\"}"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "saved test metrics",
+      "method": "GET",
+      "url": "/api/ml/metrics",
+      "status": 200,
+      "response": {
+        "synthetic": true,
+        "positive_class": "anomaly",
+        "features": [
+          "quantity",
+          "price",
+          "discount"
+        ],
+        "threshold": 0.5944841639922055,
+        "test": {
+          "size": 1200,
+          "anomalies": 60,
+          "precision": 0.9791666666666666,
+          "recall": 0.7833333333333333,
+          "f1": 0.8703703703703703
+        },
+        "target_f1": 0.8,
+        "target_met": true,
+        "limitation": "Качество измерено на синтетических продажах с фиксированными типами аномалий и не доказывает качество на реальных данных."
+      }
+    },
+    {
+      "scenario": "repeat real ETL",
+      "method": "POST",
+      "url": "/api/etl/run",
+      "status": 200,
+      "response": {
+        "id": 2,
+        "started_at": "2026-12-08T12:47:34.304Z",
+        "finished_at": "2026-12-08T12:47:34.640Z",
+        "status": "success",
+        "read_rows": 6090,
+        "loaded_rows": 0,
+        "rejected_rows": 30,
+        "duplicate_rows": 6060,
+        "model_load_seconds": 0.013826799986418337,
+        "extract_seconds": 0.068661900004372,
+        "transform_seconds": 0.1310698000015691,
+        "predict_seconds": 0.07177550002234057,
+        "load_seconds": 0.05041460000211373,
+        "total_seconds": 0.34961130004376173,
+        "error_message": null
+      }
+    },
+    {
+      "scenario": "concurrent launch rejected",
+      "method": "POST",
+      "url": "/api/etl/run",
+      "status": 409,
+      "response": {
+        "detail": {
+          "code": "etl_running",
+          "message": "ETL уже выполняется. Дождитесь завершения."
+        }
+      }
+    },
+    {
+      "scenario": "missing model",
+      "method": "POST",
+      "url": "/api/etl/run",
+      "status": 500,
+      "response": {
+        "detail": {
+          "code": "etl_failed",
+          "message": "ETL завершился ошибкой: Не найден файл сохраненной модели. Проверьте источники, сохраненную модель и доступ к БД.",
+          "run_id": 3,
+          "committed": false
+        }
+      }
+    },
+    {
+      "scenario": "report failure after COMMIT",
+      "method": "POST",
+      "url": "/api/etl/run",
+      "status": 500,
+      "response": {
+        "detail": {
+          "code": "report_finalization_failed",
+          "message": "Партия запуска 4 сохранена со статусом success, но окончательный отчет не удалось подтвердить",
+          "run_id": 4,
+          "committed": true
+        }
+      }
+    },
+    {
+      "scenario": "success preserved after report failure",
+      "method": "GET",
+      "url": "/api/runs/latest",
+      "status": 200,
+      "response": {
+        "id": 4,
+        "started_at": "2026-12-08T12:47:34.691Z",
+        "finished_at": "2026-12-08T12:47:35.028Z",
+        "status": "success",
+        "read_rows": 6090,
+        "loaded_rows": 0,
+        "rejected_rows": 30,
+        "duplicate_rows": 6060,
+        "model_load_seconds": 0.010731399990618229,
+        "extract_seconds": 0.06709839997347444,
+        "transform_seconds": 0.132199399988167,
+        "predict_seconds": 0.07613050000509247,
+        "load_seconds": null,
+        "total_seconds": null,
+        "error_message": null
+      }
+    }
+  ]
+}

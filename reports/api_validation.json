@@ -1,0 +1,59 @@
+{
+  "checked_at": "2026-12-08",
+  "scope": "Days 7-8: API and working UI; not NF01/NF02 acceptance benchmark",
+  "total_tests": 130,
+  "api_tests": 13,
+  "web_delivery_tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "test_suite_seconds": 13.307872799981851,
+  "reproduce_tests": ".venv/Scripts/python.exe -W error -m unittest discover -s tests -v",
+  "ui": {
+    "checks": [
+      "initial empty state and saved real metrics",
+      "sales paging, combined filters and reset to first page",
+      "real repeated ETL adds zero sales",
+      "no page overflow 1280",
+      "no page overflow 768",
+      "empty filtered UI (controlled HTTP fixture)",
+      "out-of-order responses preserve latest filter",
+      "network error is visible and stale table cleared",
+      "real missing-source failure and unknown counters",
+      "real report-finalization failure preserves success and sales in UI"
+    ],
+    "javascriptErrors": [],
+    "screenshots": [
+      "initial_1280.png",
+      "S1_sources_success_1280.png",
+      "S2_sales_filters_1280.png",
+      "S3_rejections_1280.png",
+      "S5_ml_metrics_1280.png",
+      "S4_repeat_1280.png",
+      "application_1280.png",
+      "application_768.png",
+      "failed_768.png",
+      "committed_report_error_768.png"
+    ],
+    "realETL": true,
+    "temporaryDatabases": true,
+    "controlledFixtures": [
+      "empty filtered response",
+      "response delay",
+      "network abort"
+    ]
+  },
+  "source_sha256": {
+    "retail_sales.csv": "361af77afa865372768129109463f68d16c90318f0cb1a5e3ffeb9c33fd60bdd",
+    "online_orders.json": "5c865c243f7b1cb1cc262f51f442ca76d40426bd793be0b02c08d851b7a01a4a",
+    "warehouse_sales.db": "078d9c013040b405dd6ddabbd4fe05f2d5791b559186a654ad1ce465aa3aa00a"
+  },
+  "sources_unchanged": true,
+  "model_artifact_hashes": {
+    "isolation_forest.pkl": "b704d0a142d1e1a6f9d4b1a2bc27eec82f21f8b4cfbdbca3a18749d605e58dac",
+    "metadata.json": "fd61ad91027fd340c3b5ea00546d973bd4a280239c287c40fa0445c3032f2f10"
+  },
+  "model_artifacts_unchanged": true,
+  "production_storage_created": false,
+  "nf01_nf02_benchmark": "Not performed; functional timings are not acceptance benchmark"
+}

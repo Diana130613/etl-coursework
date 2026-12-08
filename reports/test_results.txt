@@ -1,3 +1,16 @@
+test_concurrent_post_is_rejected_and_running_report_is_readable (test_api.APITests.test_concurrent_post_is_rejected_and_running_report_is_readable) ... ok
+test_corrupt_storage_returns_clear_error (test_api.APITests.test_corrupt_storage_returns_clear_error) ... ok
+test_failure_before_start_does_not_claim_previous_run (test_api.APITests.test_failure_before_start_does_not_claim_previous_run) ... ok
+test_initial_reads_do_not_create_database (test_api.APITests.test_initial_reads_do_not_create_database) ... ok
+test_invalid_queries_are_rejected_before_storage_access (test_api.APITests.test_invalid_queries_are_rejected_before_storage_access) ... ok
+test_metrics_match_saved_test_and_do_not_train (test_api.APITests.test_metrics_match_saved_test_and_do_not_train) ... ok
+test_missing_corrupt_or_nonfinite_metrics_return_503 (test_api.APITests.test_missing_corrupt_or_nonfinite_metrics_return_503) ... ok
+test_missing_model_records_failed_and_releases_lock (test_api.APITests.test_missing_model_records_failed_and_releases_lock) ... ok
+test_missing_source_does_not_create_partial_sales (test_api.APITests.test_missing_source_does_not_create_partial_sales) ... ok
+test_openapi_exposes_typed_responses_and_filters (test_api.APITests.test_openapi_exposes_typed_responses_and_filters) ... ok
+test_real_etl_filters_pagination_and_repeat_preserve_sales (test_api.APITests.test_real_etl_filters_pagination_and_repeat_preserve_sales) ... ok
+test_report_failure_after_commit_keeps_success_and_sales (test_api.APITests.test_report_failure_after_commit_keeps_success_and_sales) ... ok
+test_unknown_run_returns_404 (test_api.APITests.test_unknown_run_returns_404) ... ok
 test_all_three_fixed_sources_are_required (test_etl.EtlTests.test_all_three_fixed_sources_are_required) ... ok
 test_batch_failure_keeps_failed_and_does_not_finalize_report (test_etl.EtlTests.test_batch_failure_keeps_failed_and_does_not_finalize_report) ... ok
 test_custom_source_path_cannot_be_target (test_etl.EtlTests.test_custom_source_path_cannot_be_target) ... ok
@@ -114,8 +127,9 @@ test_missing_metadata_is_a_contract_error (test_transform.TransformTests.test_mi
 test_normalization_does_not_modify_input (test_transform.TransformTests.test_normalization_does_not_modify_input) ... ok
 test_registered_strategy_can_be_selected (test_transform.TransformTests.test_registered_strategy_can_be_selected) ... ok
 test_strategies_produce_equivalent_business_values (test_transform.TransformTests.test_strategies_produce_equivalent_business_values) ... ok
+test_static_page_and_assets_are_served_without_creating_database (test_web.WebTests.test_static_page_and_assets_are_served_without_creating_database) ... ok
 
 ----------------------------------------------------------------------
-Ran 116 tests in 12.856s
+Ran 130 tests in 13.307s
 
 OK
