@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-12-08",
+  "total_tests": 136,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "test_suite_seconds": 10.474860000016633,
+  "benchmark_tests": 6,
+  "performance_rows": 90,
+  "acceptance": {
+    "NF01": {
+      "threshold_seconds": 30,
+      "passed": true
+    },
+    "NF02": {
+      "threshold_seconds": 1,
+      "passed": true
+    }
+  },
+  "sources_unchanged": true,
+  "model_unchanged": true,
+  "all_repeats_preserved_sales": true,
+  "production_storage_created": false,
+  "u2014_absent": true,
+  "docx_checked": 7,
+  "acceptance_doc_pages": 5,
+  "acceptance_doc_visual_review_passed": true,
+  "requirements_matrix_rows": 21
+}
