@@ -15,6 +15,7 @@ from app.config import PROJECT_ROOT, SOURCE_DIR, SOURCE_FILES
 from app.main import create_app
 from app.ml import load_model
 from app import storage
+from app.schemas import Sale
 
 
 class APITests(unittest.TestCase):
@@ -59,10 +60,50 @@ class APITests(unittest.TestCase):
         schema = document["components"]["schemas"]
         self.assertIn("RunReport", schema)
         self.assertIn("MLMetrics", schema)
+        for field in ["quantity", "price", "total"]:
+            self.assertEqual(schema["Sale"]["properties"][field]["type"],
+                             "string")
         parameters = document["paths"]["/api/sales"]["get"]["parameters"]
         self.assertEqual({value["name"] for value in parameters}, {
             "source", "is_anomaly", "limit", "offset",
         })
+
+    def test_sales_serialize_exact_integers_as_decimal_strings(self):
+        storage.initialize_storage(self.target)
+        run_id = storage.start_run(self.target)
+        rows = []
+        for index, value in enumerate([1, 2**53 + 1, 2**63 - 1]):
+            rows.extend([
+                (f"quantity-{index}", value, 1, value),
+                (f"price-{index}", 1, value, value),
+            ])
+        with storage.connect(self.target) as connection:
+            connection.executemany(
+                "INSERT INTO sales (source, external_id, sale_date, product, "
+                "quantity, price, discount, total, anomaly_score, "
+                "is_anomaly, run_id) "
+                "VALUES ('retail_csv', ?, '2026-01-01', 'Товар', ?, ?, "
+                "0, ?, 0.4, 0, ?)",
+                [(*row, run_id) for row in rows],
+            )
+        response = self.client.get("/api/sales")
+        self.assertEqual(response.status_code, 200)
+        actual = response.json()
+        self.assertEqual(actual["total"], len(rows))
+        for sale, expected in zip(actual["items"], rows, strict=True):
+            with self.subTest(external_id=expected[0]):
+                self.assertEqual(sale["external_id"], expected[0])
+                self.assertEqual(
+                    [sale[key] for key in ["quantity", "price", "total"]],
+                    [str(value) for value in expected[1:]],
+                )
+                self.assertIs(type(sale["discount"]), int)
+                self.assertIs(type(sale["is_anomaly"]), int)
+        for stored in storage.list_sales(self.target)["items"]:
+            contract = Sale.model_validate(stored)
+            for field in ["quantity", "price", "total"]:
+                self.assertIs(type(getattr(contract, field)), int)
+                self.assertEqual(contract.model_dump()[field], stored[field])
 
     def test_metrics_match_saved_test_and_do_not_train(self):
         expected = json.loads((PROJECT_ROOT / "reports/ml_metrics.json")

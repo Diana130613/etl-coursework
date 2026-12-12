@@ -3,6 +3,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
@@ -16,6 +17,7 @@ from app.extractors import (
     SQLiteExtractor,
     create_extractor,
 )
+from app.transform import SQLITE_MAX, normalize_json
 from scripts.generate_data import generate_data
 
 
@@ -29,6 +31,23 @@ class ExtractorTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.temporary.cleanup()
+
+    def _read_json(self, content):
+        with tempfile.TemporaryDirectory(prefix="etl_exact_json_") as folder:
+            path = Path(folder) / "orders.json"
+            path.write_text(content, encoding="utf-8-sig")
+            return JsonExtractor(path).extract()
+
+    def _read_order(
+        self, *, price="1.01", units="1", discount="0",
+        order_id='"000001"',
+    ):
+        return self._read_json(
+            f'[{{"order_id":{order_id},'
+            '"created_at":"2026-01-15T12:00:00+03:00",'
+            f'"product":{{"title":"Товар","price":{price}}},'
+            f'"units":{units},"discount_rate":{discount}}}]'
+        )
 
     def test_factory_returns_expected_extractor_and_frame(self):
         expected = (CsvExtractor, JsonExtractor, SQLiteExtractor)
@@ -83,11 +102,131 @@ class ExtractorTests(unittest.TestCase):
         ).extract()
         self.assertEqual(frame.iloc[0]["order_id"], "000001")
         self.assertIn("product.price", frame.columns)
-        raw = json.loads(frame.iloc[0]["raw_data"])
+        raw = json.loads(
+            frame.iloc[0]["raw_data"], parse_float=Decimal, parse_int=Decimal,
+        )
         self.assertIsInstance(raw["product"], dict)
         self.assertEqual(
             raw["product"]["price"], frame.iloc[0]["product.price"]
         )
+
+    def test_json_preserves_large_decimal_price_through_normalization(self):
+        frame = self._read_order(price="90071992547409.93")
+        valid, rejected = normalize_json(frame)
+        self.assertTrue(rejected.empty)
+        self.assertEqual(valid.iloc[0]["price"], 9007199254740993)
+        self.assertEqual(valid.iloc[0]["total"], 9007199254740993)
+        self.assertEqual(valid.iloc[0]["external_id"], "000001")
+        raw = json.loads(frame.iloc[0]["raw_data"], parse_float=Decimal)
+        self.assertEqual(raw["product"]["price"], Decimal("90071992547409.93"))
+
+    def test_json_fraction_of_kopeck_remains_visible_and_is_rejected(self):
+        frame = self._read_order(price="1.01000000000000001")
+        valid, rejected = normalize_json(frame)
+        self.assertTrue(valid.empty)
+        self.assertIn("price", rejected.iloc[0]["reason"])
+        self.assertIn('"price":1.01000000000000001',
+                      rejected.iloc[0]["raw_data"])
+        self.assertEqual(
+            frame.iloc[0]["product.price"], Decimal("1.01000000000000001")
+        )
+
+    def test_json_large_integer_quantity_is_exact_before_range_check(self):
+        for quantity in (9007199254740993, SQLITE_MAX, SQLITE_MAX + 1):
+            with self.subTest(quantity=quantity):
+                frame = self._read_order(price="0.01", units=str(quantity))
+                self.assertEqual(frame.iloc[0]["units"], Decimal(quantity))
+                valid, rejected = normalize_json(frame)
+                if quantity <= SQLITE_MAX:
+                    self.assertTrue(rejected.empty)
+                    self.assertEqual(valid.iloc[0]["quantity"], quantity)
+                    self.assertEqual(valid.iloc[0]["total"], quantity)
+                else:
+                    self.assertTrue(valid.empty)
+                    self.assertIn("quantity", rejected.iloc[0]["reason"])
+                self.assertIn(f'"units":{quantity}',
+                              frame.iloc[0]["raw_data"])
+
+    def test_json_discount_precision_is_checked_without_float_rounding(self):
+        for discount, expected in (
+            ("0.0001", 1), ("0.10", 1000),
+            ("0.00010000000000000000001", None),
+        ):
+            with self.subTest(discount=discount):
+                frame = self._read_order(discount=discount)
+                self.assertEqual(
+                    frame.iloc[0]["discount_rate"], Decimal(discount)
+                )
+                valid, rejected = normalize_json(frame)
+                if expected is None:
+                    self.assertTrue(valid.empty)
+                    self.assertIn("discount", rejected.iloc[0]["reason"])
+                else:
+                    self.assertTrue(rejected.empty)
+                    self.assertEqual(valid.iloc[0]["discount"], expected)
+                self.assertIn(f'"discount_rate":{discount}',
+                              frame.iloc[0]["raw_data"])
+
+    def test_json_numeric_identifier_does_not_become_a_valid_string(self):
+        frame = self._read_order(order_id="9007199254740993")
+        valid, rejected = normalize_json(frame)
+        self.assertTrue(valid.empty)
+        self.assertIn("external_id", rejected.iloc[0]["reason"])
+        raw = json.loads(rejected.iloc[0]["raw_data"])
+        self.assertEqual(raw["order_id"], 9007199254740993)
+        self.assertIsInstance(raw["order_id"], int)
+
+    def test_json_null_and_non_finite_values_keep_diagnostics(self):
+        for field in ("price", "units", "discount"):
+            for value in ("null", "NaN", "Infinity", "-Infinity"):
+                with self.subTest(field=field, value=value):
+                    frame = self._read_order(**{field: value})
+                    valid, rejected = normalize_json(frame)
+                    self.assertTrue(valid.empty)
+                    expected = {"units": "quantity"}.get(field, field)
+                    self.assertIn(expected, rejected.iloc[0]["reason"])
+                    self.assertIn(value, rejected.iloc[0]["raw_data"])
+
+    def test_json_raw_data_preserves_nested_values_and_record_boundaries(self):
+        record = (
+            '{"order_id":"000001", "created_at":"2026-01-15T12:00:00Z",'
+            '"product":{"title":"Скобки ], { и кавычка \\\"",'
+            '"price":1.01000000000000001,"extra":null},'
+            '"units":1,"discount_rate":0}'
+        )
+        frame = self._read_json(f" \n[\n {record},\n{record}\n ] \t")
+        self.assertEqual(frame["row_number"].tolist(), [1, 2])
+        self.assertEqual(frame["raw_data"].tolist(), [record, record])
+        self.assertIsNone(json.loads(frame.iloc[0]["raw_data"])
+                          ["product"]["extra"])
+
+    def test_json_unexpected_record_and_product_shapes_fail_explicitly(self):
+        for content in (
+            "[null]", "[1]", "[[]]", '["text"]',
+            '[{"product":null}]', '[{"product":[]}]',
+            '[{"product":"text"}]', "[{},]", "[{} {}]", "[] {}",
+        ):
+            with self.subTest(content=content):
+                with self.assertRaises(ValueError):
+                    self._read_json(content)
+
+    def test_json_bad_product_in_mixed_batch_keeps_rejected_row(self):
+        order = json.loads(self._read_order().iloc[0]["raw_data"])
+        for product in (None, [], "text", {"title": "Товар", "price": None}):
+            with self.subTest(product=product):
+                malformed = {**order, "order_id": "000002", "product": product}
+                frame = self._read_json(json.dumps(
+                    [order, malformed], ensure_ascii=False,
+                ))
+                valid, rejected = normalize_json(frame)
+                self.assertEqual(len(valid), 1)
+                self.assertEqual(len(rejected), 1)
+                self.assertEqual(rejected.iloc[0]["external_id"], "000002")
+                self.assertIn("price", rejected.iloc[0]["reason"])
+                self.assertEqual(
+                    json.loads(rejected.iloc[0]["raw_data"])["product"],
+                    product,
+                )
 
     def test_reading_does_not_change_source_files(self):
         for source, filename in SOURCE_FILES.items():
