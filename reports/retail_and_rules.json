@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-12",
+  "online_retail": {
+    "input": {
+      "source": "Chen, D. (2015). Online Retail. UCI. https://doi.org/10.24432/C5BW33. CC BY 4.0",
+      "url": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+      "xlsx_sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
+      "csv_sha256": "7e109a4978591818348294e42ea96f06f584c90f911c54aa52eeb60d98aee8b4",
+      "start": "01.12.2010",
+      "end": "09.12.2011",
+      "counts": {
+        "rows": 541909,
+        "empty_description": 1454,
+        "negative_quantity": 10624,
+        "c_invoice_negative_qty": 9288,
+        "zero_quantity": 0,
+        "zero_price": 2515,
+        "negative_price": 2,
+        "fractional_penny": 4,
+        "distinct_keys": 531225,
+        "repeated_keys": 9694,
+        "rows_in_repeated_keys": 20378,
+        "excess_key_occurrences": 10684
+      },
+      "fractional_penny_examples": [
+        [
+          "0.001",
+          4
+        ]
+      ]
+    },
+    "standard_files": {
+      "retail_sales.csv": "361af77afa865372768129109463f68d16c90318f0cb1a5e3ffeb9c33fd60bdd",
+      "online_orders.json": "5c865c243f7b1cb1cc262f51f442ca76d40426bd793be0b02c08d851b7a01a4a",
+      "warehouse_sales.db": "078d9c013040b405dd6ddabbd4fe05f2d5791b559186a654ad1ce465aa3aa00a",
+      "isolation_forest.pkl": "b704d0a142d1e1a6f9d4b1a2bc27eec82f21f8b4cfbdbca3a18749d605e58dac",
+      "metadata.json": "fd61ad91027fd340c3b5ea00546d973bd4a280239c287c40fa0445c3032f2f10"
+    },
+    "runs": [
+      {
+        "report": {
+          "id": 1,
+          "started_at": "2026-12-12T16:22:07.686Z",
+          "finished_at": "2026-12-12T16:22:27.510Z",
+          "status": "success",
+          "read_rows": 541909,
+          "loaded_rows": 514475,
+          "rejected_rows": 22635,
+          "duplicate_rows": 4799,
+          "model_load_seconds": 0.01546049999888055,
+          "extract_seconds": 3.6279558000096586,
+          "transform_seconds": 6.669171299989102,
+          "predict_seconds": 3.6196686000039335,
+          "load_seconds": 6.785051199985901,
+          "total_seconds": 20.786223400005838,
+          "error_message": null
+        },
+        "breakdown": {
+          "conflicting_key": 10826,
+          "invalid_row": 11809
+        },
+        "reasons": {
+          "price: требуется положительная цена с точностью до копейки": 593,
+          "product: пустое или нестроковое название; price: требуется положительная цена с точностью до копейки": 592,
+          "product: пустое или нестроковое название; quantity: требуется положительное целое число; price: требуется положительная цена с точностью до копейки": 862,
+          "quantity: требуется положительное целое число": 9288,
+          "quantity: требуется положительное целое число; price: требуется положительная цена с точностью до копейки": 474,
+          "Ключ имеет разные значения или связан с некорректной строкой": 10826
+        },
+        "conflicting_keys": 5124,
+        "sales": 514475,
+        "sales_sha256": "123b7253be3d84d6565044243dc6f24bd3d7706a2b91b92e3fe87fbd75bcb7da"
+      },
+      {
+        "report": {
+          "id": 2,
+          "started_at": "2026-12-12T16:22:30.895Z",
+          "finished_at": "2026-12-12T16:22:47.471Z",
+          "status": "success",
+          "read_rows": 541909,
+          "loaded_rows": 0,
+          "rejected_rows": 22635,
+          "duplicate_rows": 519274,
+          "model_load_seconds": 0.007842400023946539,
+          "extract_seconds": 2.977684399986174,
+          "transform_seconds": 7.289075399981812,
+          "predict_seconds": 3.3163225000025705,
+          "load_seconds": 3.0226659000036307,
+          "total_seconds": 16.68262589999358,
+          "error_message": null
+        },
+        "breakdown": {
+          "conflicting_key": 10826,
+          "invalid_row": 11809
+        },
+        "reasons": {
+          "price: требуется положительная цена с точностью до копейки": 593,
+          "product: пустое или нестроковое название; price: требуется положительная цена с точностью до копейки": 592,
+          "product: пустое или нестроковое название; quantity: требуется положительное целое число; price: требуется положительная цена с точностью до копейки": 862,
+          "quantity: требуется положительное целое число": 9288,
+          "quantity: требуется положительное целое число; price: требуется положительная цена с точностью до копейки": 474,
+          "Ключ имеет разные значения или связан с некорректной строкой": 10826
+        },
+        "conflicting_keys": 5124,
+        "sales": 514475,
+        "sales_sha256": "123b7253be3d84d6565044243dc6f24bd3d7706a2b91b92e3fe87fbd75bcb7da"
+      }
+    ]
+  },
+  "csv_mapping": {
+    "sale_no": "InvoiceNo|StockCode",
+    "sale_date": "InvoiceDate, DD.MM.YYYY",
+    "item": "Description",
+    "qty": "Quantity",
+    "unit_price": "UnitPrice in GBP, decimal comma, no conversion to RUB",
+    "discount": "0% assumed"
+  },
+  "scope": "Separate temporary database. Empty JSON and SQLite inputs. Saved model used without retraining. No ML quality claim for Online Retail.",
+  "synthetic_control": {
+    "provenance": {
+      "seed": 42,
+      "generator_version": 1,
+      "synthetic": true,
+      "source_sha256": {
+        "retail_sales.csv": "361af77afa865372768129109463f68d16c90318f0cb1a5e3ffeb9c33fd60bdd",
+        "online_orders.json": "5c865c243f7b1cb1cc262f51f442ca76d40426bd793be0b02c08d851b7a01a4a",
+        "warehouse_sales.db": "078d9c013040b405dd6ddabbd4fe05f2d5791b559186a654ad1ce465aa3aa00a"
+      },
+      "labels_sha256": "66a9b3ad8f1b71dea1d9ebec953474de388fbe5b7fc79b5ab4fb59db7321cb50",
+      "split_manifest_sha256": "b3407e19ac6ea0ecb31e11c461fefabc40e04ecf9c09fdd1ce688e20b91af7b1",
+      "split_sizes": {
+        "train": 3600,
+        "validation": 1200,
+        "test": 1200
+      }
+    },
+    "limits_kopecks": {
+      "Бумага А4": 90000,
+      "Шариковая ручка": 8000,
+      "Тетрадь": 30000,
+      "Картридж": 350000,
+      "Степлер": 110000,
+      "Папка": 20000
+    },
+    "quantity_limit": 20,
+    "discount_limit_bps": 2000,
+    "test": 1200,
+    "rules": {
+      "global_qty_price": {
+        "TP": 31,
+        "FP": 0,
+        "FN": 29,
+        "TN": 1140,
+        "F1": 0.6813186813186813,
+        "missed": {
+          "high_discount": 19,
+          "high_price": 10
+        }
+      },
+      "global_qty_price_discount": {
+        "TP": 50,
+        "FP": 0,
+        "FN": 10,
+        "TN": 1140,
+        "F1": 0.9090909090909091,
+        "missed": {
+          "high_price": 10
+        }
+      },
+      "product_qty_price_discount": {
+        "TP": 60,
+        "FP": 0,
+        "FN": 0,
+        "TN": 1140,
+        "F1": 1.0,
+        "missed": {}
+      },
+      "saved_model": {
+        "TP": 47,
+        "FP": 1,
+        "FN": 13,
+        "TN": 1139,
+        "F1": 0.8703703703703703,
+        "missed": {
+          "high_price": 13
+        }
+      }
+    }
+  },
+  "rule_origin": "Limits derived from scripts/generate_data.py. OR across enabled conditions. Limits are exclusive for flagging. Same frozen test split and saved model."
+}
