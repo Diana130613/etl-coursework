@@ -64,33 +64,5 @@
   "temporary_browser_database_removed": true,
   "browser_server_stopped": true,
   "new_dependencies": [],
-  "u2014_absent": true,
-  "docx_checked_for_u2014": [
-    "Выбор_технологий.docx",
-    "Глава_1_начало.docx",
-    "Глава_3_организация_разработки.docx",
-    "Модель_данных.docx",
-    "Обзор_аналогов.docx",
-    "Подготовка_к_защите.docx",
-    "Пояснительная_записка.docx",
-    "Приемочные_проверки.docx",
-    "Техническое_задание.docx"
-  ],
-  "documents": {
-    "report": {
-      "sha256": "7f036c97db1d88f1be943d144c469ae7589edb2f3f12ac9686bfff7ea202dbf8",
-      "pages_before_appendices": 34,
-      "pages_total": 56
-    },
-    "defense": {
-      "sha256": "074c145ffe19060faa8236f4eba7ef8cd248ceb0c1c14729717c9bd1ae19d470",
-      "pages": 8
-    }
-  },
-  "performance": "Benchmark not repeated; reports/performance.json retains the actual acceptance measurements of 2026-12-08",
-  "remaining": [
-    "Official title page and supervisor assignment",
-    "Student understanding of the report and code",
-    "Student oral rehearsal"
-  ]
+  "performance": "Benchmark not repeated; reports/performance.json retains the actual acceptance measurements of 2026-12-08"
 }
