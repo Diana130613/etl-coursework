@@ -40,7 +40,10 @@ function addCell(row, value, className = "") {
 }
 
 function money(kopecks) {
-  return (kopecks / 100).toLocaleString("ru-RU", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const amount = BigInt(kopecks);
+  const rubles = (amount / 100n).toLocaleString("ru-RU");
+  const remainder = (amount % 100n).toString().padStart(2, "0");
+  return `${rubles},${remainder}`;
 }
 
 function pagination(prefix, total, current) {
@@ -124,8 +127,7 @@ async function refreshRejections() {
       const summary = document.createElement("summary");
       summary.textContent = "Исходные значения";
       const raw = document.createElement("pre");
-      try { raw.textContent = JSON.stringify(JSON.parse(rejected.raw_data), null, 2); }
-      catch { raw.textContent = rejected.raw_data; }
+      raw.textContent = rejected.raw_data;
       details.append(summary, raw);
       article.append(title, reason, details);
       byId("rejected-list").append(article);

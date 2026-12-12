@@ -1,11 +1,14 @@
 """Контракты ответов API для продаж, запусков и сохраненной ML-оценки."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
 
 
 Source = Literal["retail_csv", "online_json", "warehouse_sqlite"]
+ExactInteger = Annotated[
+    int, PlainSerializer(str, return_type=str, when_used="json"),
+]
 
 
 class Contract(BaseModel):
@@ -18,10 +21,10 @@ class Sale(Contract):
     external_id: str
     sale_date: str
     product: str
-    quantity: int
-    price: int
+    quantity: ExactInteger
+    price: ExactInteger
     discount: int
-    total: int
+    total: ExactInteger
     anomaly_score: float
     is_anomaly: Literal[0, 1]
     run_id: int

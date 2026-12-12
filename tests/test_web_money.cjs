@@ -1,0 +1,93 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "../app/static/app.js"), "utf8");
+
+function node(tagName = "div") {
+  return {
+    tagName, children: [], value: "all", textContent: "",
+    classList: {toggle() {}},
+    addEventListener() {}, setAttribute() {},
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+    insertRow() { const row = node("tr"); this.append(row); return row; },
+    insertCell() { const cell = node("td"); this.append(cell); return cell; },
+  };
+}
+
+function page() {
+  const elements = new Map();
+  const context = vm.createContext({
+    document: {
+      getElementById(id) {
+        if (!elements.has(id)) elements.set(id, node());
+        return elements.get(id);
+      },
+      createElement: node,
+    },
+    // Начальные запросы страницы не участвуют в проверке форматирования.
+    fetch: () => new Promise(() => {}),
+    URLSearchParams, clearTimeout, setTimeout,
+  });
+  vm.runInContext(source, context);
+  return {context, elements};
+}
+
+test("Копейки и нули выводятся без округления", () => {
+  const {context} = page();
+  for (const [kopecks, expected] of [
+    ["0", "0,00"], ["1", "0,01"], ["10", "0,10"],
+    ["100", "1,00"], ["1001", "10,01"],
+    ["123456789", "1\u00a0234\u00a0567,89"],
+  ]) {
+    assert.equal(context.money(kopecks), expected, kopecks);
+  }
+});
+
+test("Значения за пределами Number и максимум SQLite точны", () => {
+  const {context} = page();
+  assert.equal(context.money("9007199254740991"),
+    "90\u00a0071\u00a0992\u00a0547\u00a0409,91");
+  assert.equal(context.money("9007199254740993"),
+    "90\u00a0071\u00a0992\u00a0547\u00a0409,93");
+  assert.equal(context.money("9223372036854775807"),
+    "92\u00a0233\u00a0720\u00a0368\u00a0547\u00a0758,07");
+});
+
+test("Таблица сохраняет количество и денежные строки API", async () => {
+  const {context, elements} = page();
+  context.fetch = async () => ({ok: true, json: async () => ({
+    total: 1,
+    items: [{
+      source: "retail_csv", external_id: "000001", sale_date: "2026-01-01",
+      product: "Товар", quantity: "9007199254740993",
+      price: "9223372036854775807", discount: 0, total: "0", is_anomaly: 0,
+    }],
+  })});
+  await context.refreshSales();
+  const cells = elements.get("sales-body").children[0].children;
+  assert.equal(cells[3].textContent, "9007199254740993");
+  assert.equal(cells[4].textContent,
+    "92\u00a0233\u00a0720\u00a0368\u00a0547\u00a0758,07");
+  assert.equal(cells[6].textContent, "0,00");
+});
+
+test("Исходный JSON отклонения показывается без числового разбора", async () => {
+  const {context, elements} = page();
+  const raw = '{\n  "units": 9007199254740993, "price": 1.0000000000000001\n}';
+  context.fetch = async () => ({ok: true, json: async () => ({
+    total: 1,
+    items: [{source: "online_json", external_id: "000001", row_number: 1,
+      error_code: "invalid_row", reason: "Ошибка значения", raw_data: raw}],
+  })});
+  await vm.runInContext("report = {id: 1}; refreshRejections()", context);
+  const article = elements.get("rejected-list").children[0];
+  const details = article.children.find((child) => child.tagName === "details");
+  const pre = details.children.find((child) => child.tagName === "pre");
+  assert.equal(pre.textContent, raw);
+});
