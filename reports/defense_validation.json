@@ -1,9 +1,9 @@
 {
-  "checked_at": "2026-12-08",
+  "checked_at": "2026-12-12",
   "document": "docs/Подготовка_к_защите.docx",
-  "document_sha256": "763aa2bc7abd25712215878c0ce40d74e7d53ac562667aca3f170dbda0ec7c79",
+  "document_sha256": "074c145ffe19060faa8236f4eba7ef8cd248ceb0c1c14729717c9bd1ae19d470",
   "pages": 8,
-  "speech_words": 452,
+  "speech_words": 456,
   "speech_and_demonstration_target_minutes": [
     5,
     7

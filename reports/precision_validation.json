@@ -1,0 +1,96 @@
+{
+  "checked_at": "2026-12-12",
+  "total_tests": 146,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "test_suite_seconds": 12.916,
+  "warning_mode": "error",
+  "elapsed_including_discovery_seconds": 17.876842500001658,
+  "scope": "Exact JSON numeric extraction and SQLite integer business fields in the browser",
+  "regression_tests_added": 10,
+  "javascript_tests": {
+    "runner": "node --test tests/test_web_money.cjs",
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "json_numbers": "JSONDecoder Decimal before pandas.json_normalize; original JSON record fragment in raw_data",
+  "sale_json_contract": {
+    "quantity": "decimal string",
+    "price": "decimal string",
+    "total": "decimal string",
+    "python_and_sqlite": "integer"
+  },
+  "browser_formatting": "BigInt for money; raw_data via textContent without JSON.parse",
+  "boundary_browser_check": {
+    "real_http": true,
+    "real_model": true,
+    "first_counts": [
+      4065,
+      4003,
+      22,
+      40
+    ],
+    "repeat_counts": [
+      4065,
+      0,
+      22,
+      4043
+    ],
+    "exact_price": true,
+    "exact_quantity": true,
+    "sqlite_max": true,
+    "zero_total": true,
+    "exact_raw_data": true,
+    "widths": [
+      1280,
+      768
+    ],
+    "javascript_errors": []
+  },
+  "standard_real_etl_and_repeat_covered_by_full_suite": true,
+  "source_evaluation_model_sha256": {
+    "data\\sources\\online_orders.json": "5c865c243f7b1cb1cc262f51f442ca76d40426bd793be0b02c08d851b7a01a4a",
+    "data\\sources\\retail_sales.csv": "361af77afa865372768129109463f68d16c90318f0cb1a5e3ffeb9c33fd60bdd",
+    "data\\sources\\warehouse_sales.db": "078d9c013040b405dd6ddabbd4fe05f2d5791b559186a654ad1ce465aa3aa00a",
+    "data\\evaluation\\labels.csv": "66a9b3ad8f1b71dea1d9ebec953474de388fbe5b7fc79b5ab4fb59db7321cb50",
+    "data\\evaluation\\split_manifest.json": "b3407e19ac6ea0ecb31e11c461fefabc40e04ecf9c09fdd1ce688e20b91af7b1",
+    "models\\isolation_forest.pkl": "b704d0a142d1e1a6f9d4b1a2bc27eec82f21f8b4cfbdbca3a18749d605e58dac",
+    "models\\metadata.json": "fd61ad91027fd340c3b5ea00546d973bd4a280239c287c40fa0445c3032f2f10"
+  },
+  "sources_and_model_unchanged": true,
+  "production_storage_created": false,
+  "temporary_browser_database_removed": true,
+  "browser_server_stopped": true,
+  "new_dependencies": [],
+  "u2014_absent": true,
+  "docx_checked_for_u2014": [
+    "Выбор_технологий.docx",
+    "Глава_1_начало.docx",
+    "Глава_3_организация_разработки.docx",
+    "Модель_данных.docx",
+    "Обзор_аналогов.docx",
+    "Подготовка_к_защите.docx",
+    "Пояснительная_записка.docx",
+    "Приемочные_проверки.docx",
+    "Техническое_задание.docx"
+  ],
+  "documents": {
+    "report": {
+      "sha256": "7f036c97db1d88f1be943d144c469ae7589edb2f3f12ac9686bfff7ea202dbf8",
+      "pages_before_appendices": 34,
+      "pages_total": 56
+    },
+    "defense": {
+      "sha256": "074c145ffe19060faa8236f4eba7ef8cd248ceb0c1c14729717c9bd1ae19d470",
+      "pages": 8
+    }
+  },
+  "performance": "Benchmark not repeated; reports/performance.json retains the actual acceptance measurements of 2026-12-08",
+  "remaining": [
+    "Official title page and supervisor assignment",
+    "Student understanding of the report and code",
+    "Student oral rehearsal"
+  ]
+}

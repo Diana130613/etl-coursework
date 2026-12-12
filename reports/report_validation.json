@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-08",
+  "checked_at": "2026-12-12",
   "document": "docs/Пояснительная_записка.docx",
-  "document_sha256": "184b1d610b7f2c7756e32abfc511f0aeaae341431777420f0270df7d281c22c2",
+  "document_sha256": "7f036c97db1d88f1be943d144c469ae7589edb2f3f12ac9686bfff7ea202dbf8",
   "total_pages": 56,
   "pages_before_appendices": 34,
   "chapters": 4,
@@ -28,8 +28,8 @@
     "Приемочные_проверки.docx",
     "Техническое_задание.docx"
   ],
-  "application_code_changed": false,
-  "last_full_test_run": "reports/acceptance_validation.json: 136 passed; not rerun for document-only changes",
+  "application_code_changed": true,
+  "last_full_test_run": "reports/precision_validation.json: 146 Python tests and 4 JavaScript tests passed after precision fixes",
   "pending": [
     "Title page supplied later by user",
     "Individual supervisor assignment not confirmed",
