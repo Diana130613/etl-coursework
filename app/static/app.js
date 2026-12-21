@@ -10,6 +10,7 @@ let report = null;
 let posting = false;
 let salesRequest = 0;
 let rejectionRequest = 0;
+let reportRequest = 0;
 let reportTimer;
 
 async function request(url, options = {}) {
@@ -167,17 +168,23 @@ function renderReport() {
 }
 
 async function refreshReport() {
+  const serial = ++reportRequest;
   clearTimeout(reportTimer);
   try {
     const previousId = report?.id;
     const wasRunning = report?.status === "running";
-    report = await request("/api/runs/latest");
+    const latest = await request("/api/runs/latest");
+    if (serial !== reportRequest) return;
+    report = latest;
     if (previousId !== report?.id) rejectionPage = 1;
     renderReport();
     await refreshRejections();
-    if (wasRunning && report?.status !== "running") await refreshSales();
+    if (serial !== reportRequest) return;
     if (report?.status === "running") reportTimer = setTimeout(refreshReport, 1000);
+    else if (wasRunning) await refreshSales();
   } catch (error) {
+    if (serial !== reportRequest) return;
+    renderReport();
     setText("report-status", "Отчет недоступен");
     setText("report-description", error.message);
     showError("run-error", error.message);
@@ -195,6 +202,8 @@ async function refreshMetrics() {
 
 byId("run-etl").addEventListener("click", async () => {
   posting = true;
+  ++reportRequest;
+  ++rejectionRequest;
   clearTimeout(reportTimer);
   showError("run-error", "");
   renderReport();
@@ -208,8 +217,10 @@ byId("run-etl").addEventListener("click", async () => {
     posting = false;
     page = 1;
     rejectionPage = 1;
-    await Promise.all([refreshReport(), refreshSales()]);
-    if (runError) showError("run-error", runError);
+    const refresh = refreshReport();
+    const serial = reportRequest;
+    await Promise.all([refresh, refreshSales()]);
+    if (runError && serial === reportRequest) showError("run-error", runError);
   }
 });
 

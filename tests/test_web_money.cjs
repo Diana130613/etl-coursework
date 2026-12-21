@@ -12,7 +12,8 @@ function node(tagName = "div") {
   return {
     tagName, children: [], value: "all", textContent: "",
     classList: {toggle() {}},
-    addEventListener() {}, setAttribute() {},
+    addEventListener(type, handler) { this[type] = handler; },
+    setAttribute() {},
     append(...children) { this.children.push(...children); },
     replaceChildren(...children) { this.children = children; },
     insertRow() { const row = node("tr"); this.append(row); return row; },
@@ -90,4 +91,38 @@ test("Исходный JSON отклонения показывается без
   const details = article.children.find((child) => child.tagName === "details");
   const pre = details.children.find((child) => child.tagName === "pre");
   assert.equal(pre.textContent, raw);
+});
+
+async function successfulRun(url) {
+  const data = url === "/api/etl/run" || url === "/api/runs/latest"
+    ? {id: 1, started_at: "2026-01-01T10:00:00.000Z", status: "success",
+       read_rows: 3, loaded_rows: 2, rejected_rows: 0, duplicate_rows: 1}
+    : {total: 0, items: []};
+  return {ok: true, json: async () => data};
+}
+
+test("Запоздавший пустой отчет не стирает результат нового запуска", async () => {
+  const {context, elements} = page();
+  let release;
+  context.fetch = () => new Promise(resolve => { release = resolve; });
+  const previous = context.refreshReport();
+  context.fetch = successfulRun;
+  await elements.get("run-etl").click();
+  release({ok: true, json: async () => null});
+  await previous;
+  assert.equal(elements.get("report-status").textContent, "Успех");
+  assert.equal(elements.get("loaded-count").textContent, "2");
+});
+
+test("Сбой чтения отчета после успешного POST не блокирует кнопку ETL", async () => {
+  const {context, elements} = page();
+  context.fetch = async url => {
+    if (url === "/api/runs/latest") throw new Error("Нет связи");
+    return successfulRun(url);
+  };
+  await elements.get("run-etl").click();
+  assert.equal(elements.get("report-status").textContent, "Отчет недоступен");
+  assert.equal(elements.get("run-etl").disabled, false);
+  assert.equal(elements.get("run-etl").textContent, "Запустить ETL");
+  assert.equal(elements.get("loaded-count").textContent, "2");
 });
