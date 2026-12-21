@@ -35,6 +35,8 @@ PRODUCTS = (
     ("Степлер", 25000, 110000),
     ("Папка", 4000, 20000),
 )
+
+
 def build_sales(records: int, seed: int) -> list[dict]:
     if records < 30:
         raise ValueError("Количество продаж должно быть не менее 30.")

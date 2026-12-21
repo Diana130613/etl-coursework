@@ -210,6 +210,7 @@ def write_results(output: Path, rows: list[dict], report: dict) -> None:
 
 def benchmark(output: Path) -> dict:
     started_at = datetime.now(timezone.utc).isoformat()
+    storage_existed = STORAGE_PATH.exists()
     standard = {key: SOURCE_DIR / name for key, name in SOURCE_FILES.items()}
     before = source_hashes(standard)
     artifacts = {name: sha256(MODEL_DIR / name) for name in (
@@ -337,7 +338,9 @@ def benchmark(output: Path) -> dict:
                        "NF02": {"threshold_seconds": 1, "passed": nf02}},
         "sources_unchanged": True, "model_unchanged": True,
         "all_repeats_preserved_sales": True,
-        "production_storage_created": STORAGE_PATH.exists(),
+        "production_storage_created": (
+            not storage_existed and STORAGE_PATH.exists()
+        ),
     }
     write_results(output, rows, report)
     return report
