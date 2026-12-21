@@ -1,8 +1,10 @@
 """Чтение источников без изменения исходных файлов."""
 
+import csv
 import json
 import sqlite3
 from decimal import Decimal
+from io import StringIO
 from pathlib import Path
 
 import pandas as pd
@@ -40,6 +42,56 @@ def _prepare_frame(
     return frame
 
 
+def _csv_records(path: Path):
+    """Вернуть поля и исходный текст каждой непустой записи CSV."""
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        lines = file.readlines()
+    reader = csv.reader(lines, delimiter=";", strict=True)
+    start = 0
+    try:
+        for fields in reader:
+            # Одно поле в кавычках может занимать несколько строк файла.
+            raw = "".join(lines[start:reader.line_num])
+            start = reader.line_num
+            if raw.strip():
+                yield fields, raw
+    except csv.Error as error:
+        raise ValueError(
+            f"CSV: ошибка чтения записи со строки {start + 1}. "
+            "Проверьте кавычки и границы записи."
+        ) from error
+
+
+def _checked_csv(path: Path) -> tuple[StringIO, dict]:
+    records = _csv_records(path)
+    header, raw_header = next(records, ([], ""))
+    columns = SOURCE_COLUMNS["retail_csv"]
+    if sorted(header) != sorted(columns.values()):
+        raise ValueError(
+            "CSV: заголовок должен содержать обязательные поля без повторов: "
+            + ", ".join(columns.values())
+        )
+    id_column = columns["external_id"]
+    id_index = header.index(id_column)
+    checked = StringIO(newline="")
+    checked.write(raw_header)
+    errors = {}
+    for number, (fields, raw) in enumerate(records, start=1):
+        if len(fields) == len(header):
+            checked.write(raw)
+        else:
+            errors[number] = {
+                id_column: fields[id_index] if id_index < len(fields) else "",
+                "csv_error": (f"CSV: ожидалось {len(header)} полей, "
+                              f"получено {len(fields)}"),
+                "raw_data": json.dumps(
+                    {"csv": raw.rstrip("\r\n")}, ensure_ascii=False,
+                ),
+            }
+    checked.seek(0)
+    return checked, errors
+
+
 class CsvExtractor:
     source = "retail_csv"
 
@@ -47,11 +99,22 @@ class CsvExtractor:
         self.path = Path(path)
 
     def extract(self) -> pd.DataFrame:
-        frame = pd.read_csv(
-            self.path, sep=";", encoding="utf-8-sig", dtype=str,
-            keep_default_na=False,
-        )
-        return _prepare_frame(frame, self.source)
+        checked, errors = _checked_csv(self.path)
+        with checked:
+            frame = pd.read_csv(
+                checked, sep=";", dtype=str, keep_default_na=False,
+                index_col=False,
+            )
+        frame = _prepare_frame(frame, self.source)
+        if errors:
+            # Вернуть отклонения на их места для учёта всех входных записей.
+            numbers = pd.RangeIndex(1, len(frame) + len(errors) + 1)
+            frame.index = numbers.drop(list(errors))
+            broken = pd.DataFrame.from_dict(errors, orient="index")
+            frame = pd.concat([frame, broken]).sort_index()
+            frame["row_number"] = frame.index
+            frame = frame.reset_index(drop=True)
+        return frame
 
 
 class JsonExtractor:

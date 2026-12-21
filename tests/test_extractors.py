@@ -17,11 +17,13 @@ from app.extractors import (
     SQLiteExtractor,
     create_extractor,
 )
-from app.transform import SQLITE_MAX, normalize_json
+from app.transform import SQLITE_MAX, normalize_csv, normalize_json
 from scripts.generate_data import generate_data
 
 
 class ExtractorTests(unittest.TestCase):
+    CSV_HEADER = "sale_no;sale_date;item;qty;unit_price;discount"
+
     @classmethod
     def setUpClass(cls):
         cls.temporary = tempfile.TemporaryDirectory(prefix="etl_extract_test_")
@@ -31,6 +33,12 @@ class ExtractorTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.temporary.cleanup()
+
+    def _read_csv(self, content):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sales.csv"
+            path.write_text(content, encoding="utf-8-sig", newline="")
+            return CsvExtractor(path).extract()
 
     def _read_json(self, content):
         with tempfile.TemporaryDirectory(prefix="etl_exact_json_") as folder:
@@ -95,6 +103,66 @@ class ExtractorTests(unittest.TestCase):
         self.assertEqual((frame["sale_no"] == "").sum(), 1)
         self.assertIsInstance(frame.iloc[0]["unit_price"], str)
         self.assertEqual(frame.iloc[0]["raw_data"].count("sale_no"), 1)
+
+    def test_csv_wrong_field_count_does_not_shift_other_sales(self):
+        good = '000002;12.02.2026;"Набор; ""А""";2;32,51;15%'
+        for bad, count in (
+            ("000001;12.02.2026;Ручка;1;20,00;0%;", 7),
+            ("000001;12.02.2026;Ручка;1;20,00;0%;лишнее", 7),
+            ("000001;12.02.2026;Ручка;1;20,00", 5),
+        ):
+            for position in (0, 1, 2):
+                with self.subTest(bad=bad, position=position):
+                    rows = [good, good.replace("000002", "000003")]
+                    rows.insert(position, bad)
+                    text = "\r\n".join([self.CSV_HEADER, *rows])
+                    valid, rejected = normalize_csv(self._read_csv(text))
+                    self.assertEqual(valid["external_id"].tolist(),
+                                     ["000002", "000003"])
+                    self.assertEqual(valid["total"].tolist(), [5527, 5527])
+                    self.assertEqual(valid.iloc[0]["product"], 'Набор; "А"')
+                    self.assertEqual(len(rejected), 1)
+                    row = rejected.iloc[0]
+                    self.assertEqual(row["row_number"], position + 1)
+                    self.assertEqual(row["external_id"], "000001")
+                    self.assertEqual(row["error_code"], "invalid_row")
+                    self.assertIn("6", row["reason"])
+                    self.assertIn(str(count), row["reason"])
+                    self.assertEqual(json.loads(row["raw_data"])["csv"], bad)
+
+    def test_csv_multiline_fields_and_empty_values(self):
+        bad = '000002;12.02.2026;"Две\r\nстроки";1;20,00;0%;лишнее'
+        frame = self._read_csv(
+            f"{self.CSV_HEADER}\r\n"
+            '000001;12.02.2026;"Набор;\r\nкарандаши";1;15,00;0%\r\n'
+            f"\r\n{bad}\r\n"
+            "000003;12.02.2026;Бумага;1;25,00;\r\n"
+        )
+        valid, rejected = normalize_csv(frame)
+        self.assertEqual(valid["external_id"].tolist(), ["000001"])
+        self.assertEqual(valid.iloc[0]["product"], "Набор;\r\nкарандаши")
+        self.assertEqual(rejected["row_number"].tolist(), [2, 3])
+        self.assertEqual(json.loads(rejected.iloc[0]["raw_data"])["csv"], bad)
+        self.assertIn("discount", rejected.iloc[1]["reason"])
+
+    def test_csv_all_records_malformed_with_reordered_header(self):
+        frame = self._read_csv(
+            "sale_date;item;qty;unit_price;discount;sale_no\n"
+            "12.02.2026;Бумага;1;25,00;0%;000003;лишнее\n"
+            "12.02.2026;Тетрадь;1;15,00;0%\n"
+        )
+        valid, rejected = normalize_csv(frame)
+        self.assertTrue(valid.empty)
+        self.assertEqual(rejected["external_id"].tolist(), ["000003", None])
+        self.assertEqual(rejected["row_number"].tolist(), [1, 2])
+
+    def test_csv_ambiguous_header_or_unclosed_quote_fails(self):
+        header = self.CSV_HEADER
+        for content in ("", header + ";qty\n", header + ";\n",
+                        header + '\n000001;12.02.2026;"Ручка;1;1,00;0%'):
+            with self.subTest(content=content):
+                with self.assertRaisesRegex(ValueError, "CSV|retail_csv"):
+                    self._read_csv(content)
 
     def test_json_flattens_product_and_keeps_raw_record(self):
         frame = JsonExtractor(

@@ -1,6 +1,7 @@
 """Оркестрация с подменной функцией прогноза, без приемки ML."""
 
 import hashlib
+import json
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -265,6 +266,56 @@ class EtlTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "три"):
             self.run_etl(source_paths={})
         self.assertFalse(self.path.exists())
+
+    def test_csv_extra_field_preserves_balance_and_conflict_rule(self):
+        paths = {key: SOURCE_DIR / name for key, name in SOURCE_FILES.items()}
+        text = paths["retail_csv"].read_text(encoding="utf-8-sig")
+        lines = text.splitlines()
+        # У первой продажи есть точная копия в записи 2001.
+        lines[1] += ";"
+        csv_path = self.path.parent / "retail.csv"
+        csv_path.write_text("\n".join(lines), encoding="utf-8")
+        paths["retail_csv"] = csv_path
+        before = csv_path.read_bytes()
+        for loaded, duplicates in ((5999, 59), (0, 6058)):
+            report = self.run_etl(
+                extractor_factory=create_extractor, source_paths=paths,
+            )
+            self.assertEqual(report["status"], "success")
+            self.assertEqual(report["read_rows"], 6090)
+            self.assertEqual(report["loaded_rows"], loaded)
+            self.assertEqual(report["rejected_rows"], 32)
+            self.assertEqual(report["duplicate_rows"], duplicates)
+            sales = storage.list_sales(self.path, source="retail_csv")
+            self.assertEqual(sales["total"], 1999)
+            self.assertEqual(sales["items"][0]["external_id"], "000002")
+            errors = storage.list_rejections(report["id"], self.path)["items"]
+            pair = {e["row_number"]: e for e in errors
+                    if e["external_id"] == "000001"}
+            self.assertEqual(pair[1]["error_code"], "invalid_row")
+            self.assertEqual(json.loads(pair[1]["raw_data"])["csv"], lines[1])
+            self.assertEqual(pair[2001]["error_code"], "conflicting_key")
+        self.assertEqual(csv_path.read_bytes(), before)
+
+    def test_csv_unclosed_quote_stops_batch_before_loading(self):
+        paths = {key: SOURCE_DIR / name for key, name in SOURCE_FILES.items()}
+        path = self.path.parent / "retail.csv"
+        path.write_text(
+            "sale_no;sale_date;item;qty;unit_price;discount\n"
+            "000001;12.02.2026;Бумага;1;20,00;0%\n"
+            '000002;12.02.2026;"Ручка;1;10,00;0%\n',
+            encoding="utf-8",
+        )
+        paths["retail_csv"] = path
+        with self.assertRaisesRegex(ValueError, "CSV.*3"):
+            self.run_etl(
+                extractor_factory=create_extractor, source_paths=paths,
+            )
+        report = storage.get_run(path=self.path)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(storage.list_sales(self.path)["total"], 0)
+        errors = storage.list_rejections(report["id"], self.path)
+        self.assertEqual(errors["total"], 0)
 
     def test_batch_failure_keeps_failed_and_does_not_finalize_report(self):
         storage.initialize_storage(self.path)

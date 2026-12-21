@@ -134,6 +134,15 @@ def _validate(frame: pd.DataFrame, source: str) -> tuple:
 
 def normalize_csv(frame: pd.DataFrame) -> tuple:
     result = _base_frame("retail_csv", frame)
+    malformed = None
+    if "csv_error" in frame:
+        # У записи с неверным числом полей нельзя надёжно проверять значения.
+        reasons = frame["csv_error"].reset_index(drop=True)
+        broken = result.loc[reasons.notna()].copy()
+        broken["source"] = "retail_csv"
+        broken["external_id"] = broken["external_id"].map(_clean_text)
+        malformed = _rejected_rows(broken, "invalid_row", reasons)
+        result = result.loc[reasons.isna()].copy()
     result["sale_date"] = pd.to_datetime(
         result["sale_date"].astype("string").str.strip(),
         format="%d.%m.%Y", errors="coerce",
@@ -145,7 +154,11 @@ def normalize_csv(frame: pd.DataFrame) -> tuple:
     discounts = result["discount"].astype("string").str.strip()
     discounts = discounts.str[:-1].where(discounts.str.endswith("%"))
     result["discount"] = _integer_column(discounts, 100)
-    return _validate(result, "retail_csv")
+    valid, rejected = _validate(result, "retail_csv")
+    if malformed is not None:
+        rejected = pd.concat([malformed, rejected], ignore_index=True)
+        rejected = rejected.sort_values("row_number", ignore_index=True)
+    return valid, rejected
 
 
 def normalize_json(frame: pd.DataFrame) -> tuple:
