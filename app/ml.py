@@ -13,7 +13,8 @@ import pandas as pd
 import sklearn
 from sklearn.ensemble import IsolationForest
 from sklearn.metrics import (
-    confusion_matrix, precision_recall_curve, precision_recall_fscore_support,
+    confusion_matrix, confusion_matrix_at_thresholds,
+    precision_recall_fscore_support,
 )
 
 from app.config import PROJECT_ROOT
@@ -92,14 +93,13 @@ def select_threshold(labels, scores) -> float:
             or set(labels.tolist()) != {0, 1}
             or not np.isfinite(scores).all()):
         raise ValueError("Для порога нужны оба класса и конечные оценки")
-    precision, recall, thresholds = precision_recall_curve(
+    _, fp, fn, tp, thresholds = confusion_matrix_at_thresholds(
         labels, scores, pos_label=1,
     )
-    denominator = precision[:-1] + recall[:-1]
-    f1 = np.divide(
-        2 * precision[:-1] * recall[:-1], denominator,
-        out=np.zeros_like(denominator), where=denominator > 0,
-    )
+    # При равном F1 промежуточное округление не должно менять выбор порога.
+    f1 = 2 * tp / (2 * tp + fp + fn)
+    precision = tp / (tp + fp)
+    recall = tp / (tp + fn)
     index = max(range(len(thresholds)), key=lambda i: (
         f1[i], precision[i], recall[i], thresholds[i],
     ))

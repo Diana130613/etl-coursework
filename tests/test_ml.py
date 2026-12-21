@@ -115,6 +115,12 @@ class MlTests(unittest.TestCase):
         self.assertEqual(actual["f1"], best)
         self.assertEqual(threshold, 0.3)
 
+    def test_equal_f1_prefers_higher_precision(self):
+        labels = [0, 0, 1, 1, 1, 0, 0, 1]
+        scores = [.8, .7, .6, .5, .4, .3, .2, .1]
+        # Оба порога дают F1 = 2/3. При 0,4 точность 3/5 вместо 4/8.
+        self.assertEqual(ml.select_threshold(labels, scores), .4)
+
     def test_threshold_rejects_missing_class_and_invalid_scores(self):
         for labels, scores in (([0, 0], [0.1, 0.2]), ([0, 1], [0.1, np.inf]),
                                ([0, 1], [0.1]), ([], [])):
