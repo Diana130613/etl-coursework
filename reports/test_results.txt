@@ -1,8 +1,10 @@
 test_concurrent_post_is_rejected_and_running_report_is_readable (test_api.APITests.test_concurrent_post_is_rejected_and_running_report_is_readable) ... ok
 test_corrupt_storage_returns_clear_error (test_api.APITests.test_corrupt_storage_returns_clear_error) ... ok
+test_empty_storage_file_can_be_initialized_by_first_run (test_api.APITests.test_empty_storage_file_can_be_initialized_by_first_run) ... ok
 test_failure_before_start_does_not_claim_previous_run (test_api.APITests.test_failure_before_start_does_not_claim_previous_run) ... ok
 test_initial_reads_do_not_create_database (test_api.APITests.test_initial_reads_do_not_create_database) ... ok
 test_invalid_queries_are_rejected_before_storage_access (test_api.APITests.test_invalid_queries_are_rejected_before_storage_access) ... ok
+test_maximum_sqlite_integer_is_valid_for_offset_and_run_id (test_api.APITests.test_maximum_sqlite_integer_is_valid_for_offset_and_run_id) ... ok
 test_metrics_match_saved_test_and_do_not_train (test_api.APITests.test_metrics_match_saved_test_and_do_not_train) ... ok
 test_missing_corrupt_or_nonfinite_metrics_return_503 (test_api.APITests.test_missing_corrupt_or_nonfinite_metrics_return_503) ... ok
 test_missing_model_records_failed_and_releases_lock (test_api.APITests.test_missing_model_records_failed_and_releases_lock) ... ok
@@ -20,6 +22,8 @@ test_p95_uses_rank_19_of_20_and_does_not_interpolate (test_benchmark.BenchmarkTe
 test_percentile_boundary_and_single_sample (test_benchmark.BenchmarkTests.test_percentile_boundary_and_single_sample) ... ok
 test_all_three_fixed_sources_are_required (test_etl.EtlTests.test_all_three_fixed_sources_are_required) ... ok
 test_batch_failure_keeps_failed_and_does_not_finalize_report (test_etl.EtlTests.test_batch_failure_keeps_failed_and_does_not_finalize_report) ... ok
+test_csv_extra_field_preserves_balance_and_conflict_rule (test_etl.EtlTests.test_csv_extra_field_preserves_balance_and_conflict_rule) ... ok
+test_csv_unclosed_quote_stops_batch_before_loading (test_etl.EtlTests.test_csv_unclosed_quote_stops_batch_before_loading) ... ok
 test_custom_source_path_cannot_be_target (test_etl.EtlTests.test_custom_source_path_cannot_be_target) ... ok
 test_empty_sources_skip_predict_but_still_load_model (test_etl.EtlTests.test_empty_sources_skip_predict_but_still_load_model) ... ok
 test_extraction_failure_does_not_report_partial_count_as_total (test_etl.EtlTests.test_extraction_failure_does_not_report_partial_count_as_total) ... ok
@@ -38,7 +42,11 @@ test_same_batch_exact_repeat_is_counted_before_storage (test_etl.EtlTests.test_s
 test_saved_sources_use_pipeline_twice_with_fixture_predictions (test_etl.EtlTests.test_saved_sources_use_pipeline_twice_with_fixture_predictions) ... ok
 test_transform_failure_retains_complete_read_count (test_etl.EtlTests.test_transform_failure_retains_complete_read_count) ... ok
 test_valid_row_conflicting_with_invalid_is_not_loaded_or_predicted (test_etl.EtlTests.test_valid_row_conflicting_with_invalid_is_not_loaded_or_predicted) ... ok
+test_csv_all_records_malformed_with_reordered_header (test_extractors.ExtractorTests.test_csv_all_records_malformed_with_reordered_header) ... ok
+test_csv_ambiguous_header_or_unclosed_quote_fails (test_extractors.ExtractorTests.test_csv_ambiguous_header_or_unclosed_quote_fails) ... ok
+test_csv_multiline_fields_and_empty_values (test_extractors.ExtractorTests.test_csv_multiline_fields_and_empty_values) ... ok
 test_csv_preserves_identifiers_and_empty_values (test_extractors.ExtractorTests.test_csv_preserves_identifiers_and_empty_values) ... ok
+test_csv_wrong_field_count_does_not_shift_other_sales (test_extractors.ExtractorTests.test_csv_wrong_field_count_does_not_shift_other_sales) ... ok
 test_empty_sources_keep_schema (test_extractors.ExtractorTests.test_empty_sources_keep_schema) ... ok
 test_factory_returns_expected_extractor_and_frame (test_extractors.ExtractorTests.test_factory_returns_expected_extractor_and_frame) ... ok
 test_factory_supports_registered_extractor (test_extractors.ExtractorTests.test_factory_supports_registered_extractor) ... ok
@@ -69,6 +77,7 @@ test_six_invalid_rows_are_present_in_each_source (test_generate_data.GenerateDat
 test_source_rows_keep_string_identifiers (test_generate_data.GenerateDataTests.test_source_rows_keep_string_identifiers) ... ok
 test_split_is_disjoint_and_stratified (test_generate_data.GenerateDataTests.test_split_is_disjoint_and_stratified) ... ok
 test_empty_frame_returns_empty_predictions (test_ml.MlTests.test_empty_frame_returns_empty_predictions) ... ok
+test_equal_f1_prefers_higher_precision (test_ml.MlTests.test_equal_f1_prefers_higher_precision) ... ok
 test_features_use_rubles_and_fraction_and_preserve_index (test_ml.MlTests.test_features_use_rubles_and_fraction_and_preserve_index) ... ok
 test_incompatible_metadata_is_rejected (test_ml.MlTests.test_incompatible_metadata_is_rejected) ... ok
 test_invalid_or_unapproved_features_fail (test_ml.MlTests.test_invalid_or_unapproved_features_fail) ... ok
@@ -146,6 +155,6 @@ test_strategies_produce_equivalent_business_values (test_transform.TransformTest
 test_static_page_and_assets_are_served_without_creating_database (test_web.WebTests.test_static_page_and_assets_are_served_without_creating_database) ... ok
 
 ----------------------------------------------------------------------
-Ran 146 tests in 12.916s
+Ran 155 tests in 23.666s
 
 OK
