@@ -40,10 +40,21 @@ class APITests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json()["detail"]["code"], "run_not_found")
 
+    def test_empty_storage_file_can_be_initialized_by_first_run(self):
+        self.target.touch()
+        self.assertIsNone(self.client.get("/api/runs/latest").json())
+        self.assertEqual(self.client.get("/api/sales").json()["total"], 0)
+        response = self.client.get("/api/runs/1/rejections")
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.target.stat().st_size, 0)
+        result = self.client.post("/api/etl/run")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["loaded_rows"], 6000)
+
     def test_invalid_queries_are_rejected_before_storage_access(self):
         queries = ["source=unknown", "source=' OR 1=1 --", "is_anomaly=2",
                    "is_anomaly=true", "limit=0", "limit=101", "offset=-1",
-                   "offset=word"]
+                   "offset=word", f"offset={2**63}"]
         for query in queries:
             with self.subTest(query=query):
                 response = self.client.get(f"/api/sales?{query}")
@@ -51,9 +62,22 @@ class APITests(unittest.TestCase):
                 self.assertEqual(response.json()["detail"]["code"],
                                  "invalid_parameters")
         for url in ["/api/runs/0/rejections", "/api/runs/x/rejections",
-                    "/api/runs/1/rejections?limit=101"]:
+                    "/api/runs/1/rejections?limit=101",
+                    f"/api/runs/{2**63}/rejections",
+                    f"/api/runs/1/rejections?offset={2**63}"]:
             self.assertEqual(self.client.get(url).status_code, 422)
         self.assertFalse(self.target.exists())
+
+    def test_maximum_sqlite_integer_is_valid_for_offset_and_run_id(self):
+        storage.initialize_storage(self.target)
+        run_id = storage.start_run(self.target)
+        maximum = 2**63 - 1
+        for route in ["/api/sales", f"/api/runs/{run_id}/rejections"]:
+            response = self.client.get(route, params={"offset": maximum})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), {"total": 0, "items": []})
+        response = self.client.get(f"/api/runs/{maximum}/rejections")
+        self.assertEqual(response.status_code, 404)
 
     def test_openapi_exposes_typed_responses_and_filters(self):
         document = self.client.get("/openapi.json").json()

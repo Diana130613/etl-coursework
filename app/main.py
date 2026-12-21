@@ -18,6 +18,7 @@ from app import storage
 from app.schemas import (
     ErrorResponse, MLMetrics, RejectionsPage, RunReport, SalesPage, Source,
 )
+from app.transform import SQLITE_MAX
 
 
 LOGGER = logging.getLogger(__name__)
@@ -47,7 +48,7 @@ def create_app(
     async def invalid_parameters(request, error):
         return JSONResponse(status_code=422, content={"detail": {
             "code": "invalid_parameters",
-            "message": "Проверьте параметры: источник, отметку и порцию.",
+            "message": "Проверьте номер запуска, фильтры и параметры порции.",
         }})
 
     @application.exception_handler(sqlite3.Error)
@@ -58,8 +59,12 @@ def create_app(
             "message": "Не удалось прочитать хранилище. Проверьте файл БД.",
         }})
 
+    def has_storage():
+        # В пустом файле SQLite ещё нет таблиц до первого запуска ETL.
+        return target.exists() and target.stat().st_size > 0
+
     def latest_run():
-        return storage.get_run(path=target) if target.exists() else None
+        return storage.get_run(path=target) if has_storage() else None
 
     @application.get("/api/runs/latest", response_model=RunReport | None,
                      responses=errors)
@@ -109,9 +114,9 @@ def create_app(
         source: Source | None = None,
         is_anomaly: int | None = Query(None, ge=0, le=1),
         limit: int = Query(50, ge=1, le=100),
-        offset: int = Query(0, ge=0),
+        offset: int = Query(0, ge=0, le=SQLITE_MAX),
     ):
-        if not target.exists():
+        if not has_storage():
             return {"total": 0, "items": []}
         return storage.list_sales(
             target, source=source, is_anomaly=is_anomaly,
@@ -121,11 +126,11 @@ def create_app(
     @application.get("/api/runs/{run_id}/rejections",
                      response_model=RejectionsPage, responses=errors)
     def get_rejections(
-        run_id: int = ApiPath(gt=0),
+        run_id: int = ApiPath(gt=0, le=SQLITE_MAX),
         limit: int = Query(50, ge=1, le=100),
-        offset: int = Query(0, ge=0),
+        offset: int = Query(0, ge=0, le=SQLITE_MAX),
     ):
-        if not target.exists() or storage.get_run(run_id, target) is None:
+        if not has_storage() or storage.get_run(run_id, target) is None:
             raise api_error(404, "run_not_found", "Запуск не найден.")
         return storage.list_rejections(
             run_id, target, limit=limit, offset=offset,
