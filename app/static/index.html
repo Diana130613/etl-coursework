@@ -29,10 +29,13 @@
       <p class="hint">Три фиксированных учебных источника. Подготовка данных и обучение модели выполняются отдельными командами.</p>
       <div id="run-status" class="notice" role="status" aria-live="polite"></div>
       <p id="run-error" class="notice error" role="alert" hidden></p>
-      <dl class="counters" aria-label="Итоги последнего запуска">
-        <div><dt>Прочитано</dt><dd id="read-count">нет запуска</dd></div>
-        <div><dt>Добавлено продаж</dt><dd id="loaded-count">нет запуска</dd></div>
-        <div><dt>Отклонено строк</dt><dd id="rejected-count">нет запуска</dd></div>
+      <dl class="counters run-counters" aria-label="Итоги последнего запуска и размер хранилища">
+        <div><dt>Прочитано строк</dt><dd id="read-count">нет запуска</dd></div>
+        <div><dt>Добавлено за запуск</dt><dd id="loaded-count">нет запуска</dd></div>
+        <div class="storage-total"><dt>Продаж в хранилище</dt><dd id="storage-count" class="placeholder" aria-live="polite">загрузка...</dd></div>
+        <div class="rejection-total"><dt>Отклонено строк</dt>
+          <dd><a id="rejections-link"><span id="rejected-count">нет запуска</span><span id="rejections-action" hidden>Причины ↓</span></a></dd>
+        </div>
         <div><dt>Пропущено повторов</dt><dd id="duplicate-count">нет запуска</dd></div>
       </dl>
       <p class="hint" id="counter-note"></p>
@@ -62,12 +65,13 @@
     <section id="report" class="panel">
       <div class="section-heading"><div><p class="eyebrow">03 / КАЧЕСТВО ДАННЫХ</p><h2>Отчет последнего запуска</h2></div><span id="report-status" class="tag">Нет запуска</span></div>
       <p id="report-description"></p>
+      <details id="run-details" hidden><summary>Технические сведения</summary><pre id="run-diagnostic"></pre></details>
       <details class="timings"><summary>Длительности этапов</summary>
         <dl><div><dt>Загрузка модели</dt><dd id="model_load-seconds">не измерено</dd></div><div><dt>Извлечение</dt><dd id="extract-seconds">не измерено</dd></div>
           <div><dt>Преобразование</dt><dd id="transform-seconds">не измерено</dd></div><div><dt>Прогноз</dt><dd id="predict-seconds">не измерено</dd></div>
           <div><dt>Загрузка в БД</dt><dd id="load-seconds">не измерено</dd></div><div><dt>Всего по журналу</dt><dd id="total-seconds">не измерено</dd></div></dl>
       </details>
-      <h3 class="subheading">Отклоненные строки</h3>
+      <h3 id="rejections" class="subheading" tabindex="-1">Отклоненные строки</h3>
       <p id="rejected-description" class="hint"></p>
       <div id="rejected-list" class="rejected-list" role="region" aria-label="Отклоненные строки, вертикальная прокрутка" tabindex="0"></div>
       <div class="pagination"><p id="rejections-summary" role="status" aria-live="polite"></p><div><button id="previous-rejections" type="button">Предыдущие отклонения</button><button id="next-rejections" type="button">Следующие отклонения</button></div></div>
@@ -76,10 +80,10 @@
     <section id="metrics" class="panel">
       <div class="section-heading"><div><p class="eyebrow">04 / ОБНАРУЖЕНИЕ АНОМАЛИЙ</p><h2>Качество модели</h2></div><span class="tag">Isolation Forest</span></div>
       <p id="metrics-status" class="notice" role="status">Загрузка сохраненной оценки...</p>
-      <dl class="counters metrics"><div><dt>Precision</dt><dd id="metric-precision">нет оценки</dd></div><div><dt>Recall</dt><dd id="metric-recall">нет оценки</dd></div><div><dt>F1</dt><dd id="metric-f1">нет оценки</dd></div><div><dt>Размер test</dt><dd id="metric-size">нет отчета</dd></div></dl>
-      <p class="hint">Сохраненные метрики на отложенной синтетической тестовой выборке. Положительный класс: аномалия. Обучение из браузера не выполняется.</p>
+      <dl class="counters metrics"><div><dt>Precision</dt><dd id="metric-precision">нет оценки</dd></div><div><dt>Recall</dt><dd id="metric-recall">нет оценки</dd></div><div><dt>F1</dt><dd id="metric-f1">нет оценки</dd></div><div><dt>Размер выборки</dt><dd id="metric-size">нет отчета</dd></div></dl>
+      <p class="hint">При запуске ETL используется готовая модель. Метрики не пересчитываются.</p>
     </section>
   </main>
-  <footer class="container">Учебный проект по интеграции данных о продажах. Все исходные продажи синтетические.</footer>
+  <footer class="container">Учебный проект по интеграции данных о продажах.</footer>
 </body>
 </html>

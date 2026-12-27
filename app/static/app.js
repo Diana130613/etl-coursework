@@ -9,9 +9,18 @@ let rejectionPage = 1;
 let report = null;
 let posting = false;
 let salesRequest = 0;
+let storageRequest = 0;
 let rejectionRequest = 0;
 let reportRequest = 0;
 let reportTimer;
+
+const loadFailure = "Загрузка не завершена. Проверьте файлы источников, модель и доступ к хранилищу.";
+const apiMessages = {
+  etl_failed: loadFailure,
+  etl_running: "Загрузка уже идет. Дождитесь ее завершения.",
+  storage_unavailable: "Не удалось открыть хранилище. Проверьте доступ к файлу базы данных.",
+  metrics_unavailable: "Результаты проверки модели недоступны. Проверьте файл с метриками.",
+};
 
 async function request(url, options = {}) {
   let response;
@@ -21,7 +30,8 @@ async function request(url, options = {}) {
   try { data = await response.json(); }
   catch { throw new Error("Сервер вернул непонятный ответ. Обновите страницу."); }
   if (!response.ok) {
-    const error = new Error(data.detail?.message || `Ошибка HTTP ${response.status}`);
+    const error = new Error(apiMessages[data.detail?.code] || data.detail?.message ||
+      "Не удалось получить данные. Обновите страницу и повторите попытку.");
     error.detail = data.detail;
     throw error;
   }
@@ -55,7 +65,21 @@ function pagination(prefix, total, current) {
   byId(prefix === "sales" ? "next-page" : "next-rejections").disabled = current >= pages;
 }
 
-async function refreshSales() {
+async function updateStorageTotal(unfilteredSales) {
+  const serial = ++storageRequest;
+  try {
+    const {total} = await unfilteredSales;
+    if (serial !== storageRequest) return;
+    setText("storage-count", total.toLocaleString("ru-RU"));
+    byId("storage-count").classList.toggle("placeholder", false);
+  } catch {
+    if (serial !== storageRequest) return;
+    setText("storage-count", "недоступно");
+    byId("storage-count").classList.toggle("placeholder", true);
+  }
+}
+
+async function refreshSales({syncTotal = false} = {}) {
   const serial = ++salesRequest;
   const query = new URLSearchParams({limit: pageSize, offset: (page - 1) * pageSize});
   const source = byId("source-filter").value;
@@ -65,7 +89,11 @@ async function refreshSales() {
   byId("previous-page").disabled = true;
   byId("next-page").disabled = true;
   try {
-    const data = await request(`/api/sales?${query}`);
+    const sales = request(`/api/sales?${query}`);
+    // У отфильтрованной страницы total относится только к выборке.
+    if (source === "all" && anomaly === "all") updateStorageTotal(sales);
+    else if (syncTotal) updateStorageTotal(request("/api/sales?limit=1"));
+    const data = await sales;
     if (serial !== salesRequest) return;
     if (page > 1 && (page - 1) * pageSize >= data.total) {
       page = 1;
@@ -103,6 +131,38 @@ async function refreshSales() {
   }
 }
 
+function rejectionReason({source, error_code, reason}) {
+  if (error_code === "conflicting_key") {
+    return reason.includes("уже сохранен")
+      ? "В хранилище уже есть продажа с этим номером из того же источника. Сверьте данные с сохраненной продажей."
+      : "В источнике есть другие записи с этим номером. Данные различаются или одна из записей содержит ошибку.";
+  }
+  const messages = {
+    external_id: source === "retail_csv" ? "Не указан номер продажи. Заполните его в исходном файле."
+      : "Укажите номер продажи в текстовом формате.",
+    product: "Укажите название товара текстом.",
+    quantity: "Количество должно быть целым числом больше нуля.",
+    sale_date: {
+      retail_csv: "Проверьте дату продажи. Нужен формат ДД.ММ.ГГГГ.",
+      online_json: "Проверьте дату и время заказа, включая часовой пояс.",
+      warehouse_sqlite: "Проверьте дату продажи. Укажите время в секундах с начала 1970 года.",
+    }[source],
+    price: source === "warehouse_sqlite" ? "Укажите цену в целых копейках больше нуля."
+      : "Укажите цену больше нуля с точностью до копейки.",
+    discount: {
+      retail_csv: "Укажите скидку от 0 до 100 со знаком процента.",
+      online_json: "Укажите скидку в виде доли от 0 до 1.",
+      warehouse_sqlite: "Укажите скидку от 0 до 10 000 базисных пунктов.",
+    }[source],
+    total: "Сумма продажи слишком велика для хранения. Проверьте количество и цену.",
+  };
+  return reason.split(/;\s*/).map(part => {
+    const width = part.match(/^CSV: ожидалось (\d+) полей, получено (\d+)/);
+    if (width) return `Неверное число полей в CSV. Ожидалось ${width[1]}, получено ${width[2]}. Проверьте разделители.`;
+    return messages[part.split(":")[0]] || "Проверьте исходные значения записи.";
+  }).join(" ");
+}
+
 async function refreshRejections() {
   const serial = ++rejectionRequest;
   const runId = report?.id;
@@ -116,20 +176,24 @@ async function refreshRejections() {
     const query = new URLSearchParams({limit: pageSize, offset: (rejectionPage - 1) * pageSize});
     const data = await request(`/api/runs/${runId}/rejections?${query}`);
     if (serial !== rejectionRequest) return;
-    setText("rejected-description", data.total ? `Отклонения запуска №${runId}. Исходные значения можно раскрыть.` : "Сохраненных отклонений этого запуска нет.");
+    setText("rejected-description", data.total ? `Запуск №${runId}. Исправьте ошибки в исходном файле и повторите загрузку.` : "Сохраненных отклонений этого запуска нет.");
     for (const rejected of data.items) {
       const article = document.createElement("article");
       article.className = "rejection";
       const title = document.createElement("h4");
-      title.textContent = `${sourceNames[rejected.source]} · ID ${rejected.external_id ?? "не указан"} · запись ${rejected.row_number}`;
+      title.textContent = `${sourceNames[rejected.source]} · запись ${rejected.row_number}` +
+        (rejected.external_id ? ` · продажа №${rejected.external_id}` : "");
       const reason = document.createElement("p");
-      reason.textContent = `${rejected.error_code}: ${rejected.reason}`;
+      reason.textContent = rejectionReason(rejected);
       const details = document.createElement("details");
       const summary = document.createElement("summary");
       summary.textContent = "Исходные значения";
       const raw = document.createElement("pre");
       raw.textContent = rejected.raw_data;
-      details.append(summary, raw);
+      const diagnostic = document.createElement("p");
+      diagnostic.className = "diagnostic";
+      diagnostic.textContent = `${rejected.error_code}: ${rejected.reason}`;
+      details.append(summary, raw, diagnostic);
       article.append(title, reason, details);
       byId("rejected-list").append(article);
     }
@@ -156,11 +220,24 @@ function renderReport() {
     setText(id, value == null ? (report || running ? "неизвестно" : "нет запуска") : value.toLocaleString("ru-RU"));
     byId(id).classList.toggle("placeholder", value == null);
   });
+  const link = byId("rejections-link");
+  const hasRejections = !running && report?.rejected_rows > 0;
+  if (hasRejections) {
+    link.setAttribute("href", "#rejections");
+    link.setAttribute("aria-label", `Отклонено строк: ${report.rejected_rows}. Показать причины`);
+  } else {
+    link.removeAttribute("href");
+    link.removeAttribute("aria-label");
+  }
+  byId("rejections-action").hidden = !hasRejections;
   const dates = report ? `Начало: ${new Date(report.started_at).toLocaleString("ru-RU", {timeZone: "Europe/Moscow"})} (МСК).` : "";
-  setText("report-description", running ? "Итоги будут доступны после завершения запуска." : report?.error_message || dates || "Здесь появятся статус, счетчики, длительности этапов и причины отклонений.");
-  setText("counter-note", report?.status === "success" && !running
-    ? `${report.read_rows} = ${report.loaded_rows} продаж + ${report.rejected_rows} отклонений + ${report.duplicate_rows} повторов. Ранее загруженные продажи сохраняются.`
-    : "Неизвестные значения не подменяются нулем.");
+  setText("report-description", running ? "Итоги будут доступны после завершения запуска."
+    : report?.status === "failed" ? loadFailure : dates || "Здесь появятся итоги загрузки и причины отклонений.");
+  byId("run-details").hidden = running || !report?.error_message;
+  setText("run-diagnostic", report?.error_message || "");
+  setText("counter-note", !running && report?.status === "success" && report.loaded_rows === 0
+    ? "Новых продаж нет. Ранее загруженные продажи доступны в разделе «Продажи»."
+    : "В хранилище учтены продажи за все запуски. Фильтры таблицы на это число не влияют.");
   for (const stage of ["model_load", "extract", "transform", "predict", "load", "total"]) {
     const seconds = running ? null : report?.[`${stage}_seconds`];
     setText(`${stage}-seconds`, seconds == null ? "не измерено" : `${seconds.toFixed(4)} с`);
@@ -181,7 +258,7 @@ async function refreshReport() {
     await refreshRejections();
     if (serial !== reportRequest) return;
     if (report?.status === "running") reportTimer = setTimeout(refreshReport, 1000);
-    else if (wasRunning) await refreshSales();
+    else if (wasRunning) await refreshSales({syncTotal: true});
   } catch (error) {
     if (serial !== reportRequest) return;
     renderReport();
@@ -195,8 +272,11 @@ async function refreshMetrics() {
   try {
     const data = await request("/api/ml/metrics");
     for (const key of ["precision", "recall", "f1"]) setText(`metric-${key}`, data.test[key].toFixed(6));
-    setText("metric-size", data.test.size.toLocaleString("ru-RU"));
-    setText("metrics-status", `Синтетический test, аномалий: ${data.test.anomalies}. ${data.limitation}`);
+    const size = data.test.size.toLocaleString("ru-RU");
+    setText("metric-size", size);
+    setText("metrics-status",
+      `В отложенной выборке из ${size} синтетических продаж было ${data.test.anomalies} аномалий заданных типов. ` +
+      "На реальных продажах качество модели пока не оценивалось.");
   } catch (error) { setText("metrics-status", error.message); }
 }
 
@@ -211,7 +291,7 @@ byId("run-etl").addEventListener("click", async () => {
   try { report = await request("/api/etl/run", {method: "POST"}); }
   catch (error) {
     runError = error.detail?.committed === true
-      ? `${error.message}. Продажи сохранены. Ошибка относится к окончательному отчету; откат не выполнялся.`
+      ? "Продажи сохранены. Не удалось подтвердить итоговый отчет. Повторно загружать данные не нужно."
       : error.message;
   } finally {
     posting = false;
@@ -219,7 +299,7 @@ byId("run-etl").addEventListener("click", async () => {
     rejectionPage = 1;
     const refresh = refreshReport();
     const serial = reportRequest;
-    await Promise.all([refresh, refreshSales()]);
+    await Promise.all([refresh, refreshSales({syncTotal: true})]);
     if (runError && serial === reportRequest) showError("run-error", runError);
   }
 });
@@ -232,4 +312,4 @@ byId("next-page").addEventListener("click", () => { page += 1; refreshSales(); }
 byId("previous-rejections").addEventListener("click", () => { rejectionPage -= 1; refreshRejections(); });
 byId("next-rejections").addEventListener("click", () => { rejectionPage += 1; refreshRejections(); });
 renderReport();
-Promise.all([refreshReport(), refreshSales(), refreshMetrics()]);
+Promise.all([refreshReport(), refreshSales({syncTotal: true}), refreshMetrics()]);

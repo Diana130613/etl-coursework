@@ -52,7 +52,19 @@ main { display: grid; gap: 22px; }
 .counters div { border-top: 1px solid #d8e0da; padding-top: 12px; }
 dt { font-size: 13px; color: #586760; }
 dd { margin: 6px 0 0; font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
-dd.placeholder { font-size: 16px; font-weight: 500; }
+.run-counters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.run-counters div { position: relative; }
+.run-counters dd { overflow-wrap: anywhere; }
+.run-counters .storage-total { border-color: #42806d; }
+.storage-total dd, .storage-total dt { color: #155744; }
+.run-counters .placeholder, .rejection-total dd:has(.placeholder) { font-size: 16px; font-weight: 500; color: #586760; }
+#rejections-link { color: inherit; text-decoration: none; }
+#rejections-link[href] { display: inline-flex; align-items: baseline; gap: 0 10px; flex-wrap: wrap; color: #894510; }
+#rejections-link[href]::after { content: ""; position: absolute; inset: 0; }
+#rejections-action { font-size: 13px; font-weight: 600; text-decoration: underline; }
+#rejections-link:hover #rejections-action { text-decoration-thickness: 2px; }
+#rejections { scroll-margin-top: 24px; }
+#run-details { margin-top: 12px; }
 .filters { display: flex; flex-wrap: wrap; gap: 18px; }
 .filters label { width: 240px; }
 .table-scroll { overflow: auto; max-height: 560px; margin-top: 18px; border-block: 1px solid #dde4de; }
@@ -77,10 +89,11 @@ summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .subheading { margin-top: 22px; }
 .rejected-list { display: grid; gap: 12px; margin-top: 16px; max-height: 600px; overflow-y: auto; }
 .rejection { padding: 14px 16px; border-left: 3px solid #dbb58a; background: #fbf8f2; }
-.rejection h4 { margin: 0 0 5px; font-size: 14px; font-weight: 600; }
+.rejection h4 { margin: 0 0 5px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .rejection p { font-size: 13px; }
 .rejection details { margin-top: 9px; }
-.rejection summary { font-size: 12px; font-weight: 400; }
+.rejection summary { font-size: 13px; color: #724318; font-weight: 500; }
+.rejection .diagnostic { margin-top: 10px; font-size: 12px; color: #586760; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; margin-bottom: 0; }
 .metrics dd { font-size: 17px; font-weight: 500; }
 footer { color: #586760; font-size: 12px; padding-block: 26px 35px; }
@@ -96,6 +109,9 @@ footer { color: #586760; font-size: 12px; padding-block: 26px 35px; }
   .counters dt { font-size: 12px; }
   .navigation { gap: 14px 22px; }
 }
+@media (max-width: 800px) {
+  .run-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 650px) {
   .container { width: calc(100% - 28px); }
   .prototype-inner, .section-heading { align-items: stretch; flex-direction: column; gap: 14px; }
@@ -105,8 +121,10 @@ footer { color: #586760; font-size: 12px; padding-block: 26px 35px; }
   .panel { padding: 18px; }
   .section-heading .tag { align-self: flex-start; }
   .counters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .storage-total { grid-column: 1 / -1; grid-row: 1; }
   .filters label { width: 100%; }
   .pagination { align-items: flex-start; flex-direction: column; }
+  .pagination div { flex-wrap: wrap; }
   .timings dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

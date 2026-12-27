@@ -13,7 +13,8 @@ function node(tagName = "div") {
     tagName, children: [], value: "all", textContent: "",
     classList: {toggle() {}},
     addEventListener(type, handler) { this[type] = handler; },
-    setAttribute() {},
+    setAttribute(name, value) { this[name] = value; },
+    removeAttribute(name) { delete this[name]; },
     append(...children) { this.children.push(...children); },
     replaceChildren(...children) { this.children = children; },
     insertRow() { const row = node("tr"); this.append(row); return row; },
@@ -125,4 +126,51 @@ test("Сбой чтения отчета после успешного POST не
   assert.equal(elements.get("run-etl").disabled, false);
   assert.equal(elements.get("run-etl").textContent, "Запустить ETL");
   assert.equal(elements.get("loaded-count").textContent, "2");
+});
+
+test("Фильтры и повторный запуск не подменяют размер хранилища размером выборки", async () => {
+  const {context, elements} = page();
+  context.fetch = async url => ({ok: true, json: async () => url.startsWith("/api/sales")
+    ? {total: url.includes("source=") ? 90 : 6000, items: []}
+    : url.endsWith("/rejections?limit=50&offset=0") ? {total: 0, items: []}
+    : {id: 2, status: "success", read_rows: 6090, loaded_rows: 0,
+       rejected_rows: 30, duplicate_rows: 6060, started_at: "2026-01-02T10:00:00Z"}});
+  elements.get("source-filter").value = "online_json";
+  await elements.get("run-etl").click();
+  assert.equal(elements.get("loaded-count").textContent, "0");
+  assert.equal(elements.get("storage-count").textContent, "6\u00a0000");
+  assert.match(elements.get("sales-summary").textContent, /найдено 90/);
+  assert.equal(elements.get("rejections-link").href, "#rejections");
+  assert.equal(elements.get("rejections-action").hidden, false);
+  context.fetch = successfulRun;
+  await elements.get("run-etl").click();
+  assert.equal(elements.get("rejections-link").href, undefined);
+  assert.equal(elements.get("rejections-action").hidden, true);
+});
+
+test("Устаревший ответ и недоступное хранилище не дают ложного нуля", async () => {
+  const {context, elements} = page();
+  let release;
+  context.fetch = () => new Promise(resolve => { release = resolve; });
+  const old = context.refreshSales();
+  context.fetch = async () => ({ok: true, json: async () => ({total: 3, items: []})});
+  await context.refreshSales();
+  release({ok: true, json: async () => ({total: 0, items: []})});
+  await old;
+  assert.equal(elements.get("storage-count").textContent, "3");
+  context.fetch = async () => { throw new Error("Сбой чтения"); };
+  await context.refreshSales();
+  assert.equal(elements.get("storage-count").textContent, "недоступно");
+});
+
+test("Причины отклонения учитывают формат источника, несколько ошибок и конфликты", () => {
+  const {context} = page();
+  const reason = (source, reason, error_code = "invalid_row") =>
+    context.rejectionReason({source, reason, error_code});
+  assert.match(reason("retail_csv", "external_id: пустой или нестроковый"), /Не указан номер продажи/);
+  assert.match(reason("online_json", "quantity: ошибка; discount: ошибка"), /Количество.*от 0 до 1\./);
+  assert.match(reason("warehouse_sqlite", "price: ошибка"), /целых копейках/);
+  assert.match(reason("retail_csv", "CSV: ожидалось 6 полей, получено 5"), /6, получено 5/);
+  assert.match(reason("online_json", "Ключ уже сохранен с другими бизнес-значениями", "conflicting_key"), /В хранилище/);
+  assert.match(reason("retail_csv", "Ключ имеет разные значения", "conflicting_key"), /В источнике/);
 });
